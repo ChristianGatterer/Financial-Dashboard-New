@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Financial Morning Briefing · Durst Group</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root{
+  --bg:#f5f5f3;--surface:#fff;--surface2:#f9f9f8;
+  --border:#e8e8e4;--border2:#d4d4ce;
+  --text:#1a1a18;--text2:#6b6b65;--text3:#9b9b94;
+  --accent:#b87333;--accent2:#d4893a;
+  --green:#0f8a5f;--red:#b83232;
+  --radius:10px;--radius-sm:6px;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#111110;--surface:#1c1c1a;--surface2:#242422;
+  --border:#2e2e2a;--border2:#3d3d38;
+  --text:#f0efe8;--text2:#8a8a82;--text3:#5a5a54;
+  --accent:#d4893a;--accent2:#e8a050;
+  --green:#2db87a;--red:#e05050;
+}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;min-height:100vh}
+.page{max-width:1280px;margin:0 auto;padding:28px 24px 64px}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;padding-bottom:18px;border-bottom:1px solid var(--border)}
+.header-left{display:flex;align-items:baseline;gap:14px}
+h1{font-size:22px;font-weight:600;color:var(--text);letter-spacing:-.03em}
+.date{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text3);letter-spacing:.06em;text-transform:uppercase}
+.header-right{display:flex;align-items:center;gap:10px}
+.badge{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.06em;color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent);border:1px solid color-mix(in srgb,var(--accent) 25%,transparent);border-radius:20px;padding:3px 10px;text-transform:uppercase}
+.btn{font-family:'Inter',sans-serif;font-size:12px;font-weight:500;padding:7px 14px;border-radius:var(--radius-sm);border:1px solid var(--border2);background:var(--surface);color:var(--text2);cursor:pointer;display:flex;align-items:center;gap:6px;transition:background .15s,color .15s}
+.btn:hover{background:var(--surface2);color:var(--text)}
+.btn.loading .spin{animation:spin .7s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.section-label{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin:22px 0 10px;display:flex;align-items:center;gap:10px}
+.section-label::after{content:'';flex:1;height:1px;background:var(--border)}
+.market-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;background:var(--border);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.mc{background:var(--surface);padding:14px 16px;transition:background .12s}
+.mc:hover{background:var(--surface2)}
+.mc-sym{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:500;color:var(--text3);letter-spacing:.07em;text-transform:uppercase;margin-bottom:3px}
+.mc-nm{font-size:11px;color:var(--text2);margin-bottom:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc-price{font-family:'JetBrains Mono',monospace;font-size:17px;font-weight:500;color:var(--text);letter-spacing:-.02em}
+.mc-chg{font-family:'JetBrains Mono',monospace;font-size:11px;margin-top:3px}
+.pos{color:var(--green)}.neg{color:var(--red)}.neu{color:var(--text3)}
+.lower-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:14px}
+.macro-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.macro-card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px}
+.mlabel{font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:500;letter-spacing:.09em;text-transform:uppercase;color:var(--text3);margin-bottom:5px}
+.mval{font-size:20px;font-weight:600;color:var(--text);letter-spacing:-.03em;line-height:1}
+.msub{font-size:10px;color:var(--text3);margin-top:3px}
+.chart-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
+.chart-tabs{display:flex;gap:4px;margin-bottom:12px}
+.chart-tab{font-size:11px;font-weight:500;padding:4px 12px;border-radius:var(--radius-sm);border:1px solid transparent;background:transparent;color:var(--text2);cursor:pointer;transition:all .12s}
+.chart-tab.active{background:var(--surface2);border-color:var(--border2);color:var(--text)}
+.chart-wrap{position:relative;width:100%;height:240px}
+.briefing-card{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius);padding:20px 24px}
+.briefing-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.ai-label{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);display:flex;align-items:center;gap:7px}
+.pulse{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 2.5s ease infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+.briefing-text{font-size:14px;line-height:1.8;color:var(--text)}
+.briefing-text p{margin-bottom:12px}
+.briefing-text p:last-child{margin-bottom:0}
+.pe-wrapper{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px;align-items:start}
+.pe-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.pe-toolbar{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--border);gap:10px;flex-wrap:wrap}
+.pe-toolbar-left{display:flex;align-items:center;gap:8px}
+.pe-info{font-size:11px;color:var(--text3);font-family:'JetBrains Mono',monospace}
+.pe-filter{font-size:11px;padding:4px 8px;border-radius:var(--radius-sm);border:1px solid var(--border2);background:var(--surface2);color:var(--text2);cursor:pointer}
+.pe-table{width:100%;border-collapse:collapse}
+.pe-table thead tr{background:var(--surface2);border-bottom:1px solid var(--border)}
+.pe-table th{font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);padding:9px 14px;text-align:left;cursor:pointer;white-space:nowrap;user-select:none}
+.pe-table th:hover{color:var(--text2)}
+.pe-table th.num,.pe-table td.num{text-align:right}
+.pe-table tbody tr{border-bottom:1px solid var(--border);transition:background .1s}
+.pe-table tbody tr:last-child{border-bottom:none}
+.pe-table tbody tr:hover{background:var(--surface2)}
+.pe-table td{padding:8px 14px;font-size:12px;white-space:nowrap}
+.td-r{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text3);width:28px}
+.td-t{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;color:var(--accent);min-width:52px}
+.td-c{color:var(--text);max-width:160px;overflow:hidden;text-overflow:ellipsis}
+.td-s{font-size:10px;color:var(--text3)}
+.td-pe{font-family:'JetBrains Mono',monospace;font-weight:500;font-size:12px}
+.pe-bar-bg{display:inline-block;background:var(--border);border-radius:2px;height:4px;width:52px;vertical-align:middle;margin-left:6px;position:relative;overflow:hidden}
+.pe-bar-fill{position:absolute;left:0;top:0;bottom:0;background:var(--accent);border-radius:2px}
+.pe-good{color:var(--green)}.pe-mid{color:var(--accent2)}.pe-high{color:var(--text2)}
+.pe-chart-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
+.pe-chart-wrap{position:relative;width:100%}
+.pe-note{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text3);margin-top:10px;padding-top:8px;border-top:1px solid var(--border);text-align:center}
+.skel{background:var(--surface2);border-radius:4px;animation:shimmer 1.5s ease infinite;display:inline-block}
+@keyframes shimmer{0%,100%{opacity:.5}50%{opacity:1}}
+.footer{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text3);text-align:center;letter-spacing:.04em;margin-top:28px;padding-top:18px;border-top:1px solid var(--border)}
+@media(max-width:1000px){.pe-wrapper{grid-template-columns:1fr}}
+@media(max-width:900px){.market-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.lower-grid{grid-template-columns:1fr}}
+@media(max-width:560px){.market-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.header-left{flex-direction:column;gap:4px}}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <div class="header-left">
+      <h1>Morning Briefing</h1>
+      <span class="date" id="dateDisplay">—</span>
+    </div>
+    <div class="header-right">
+      <span class="badge" id="statusBadge">● Lädt</span>
+      <button class="btn" id="refreshBtn" onclick="loadAll()">
+        <span class="spin">↻</span> Aktualisieren
+      </button>
+    </div>
+  </div>
+
+  <div class="section-label">Aktienindizes</div>
+  <div class="market-grid" id="indicesGrid">
+    <div class="mc"><div class="skel" style="height:10px;width:44px;margin-bottom:5px"></div><div class="skel" style="height:10px;width:70px;margin-bottom:10px"></div><div class="skel" style="height:18px;width:64px"></div><div class="skel" style="height:10px;width:52px;margin-top:5px"></div></div>
+    <div class="mc"><div class="skel" style="height:10px;width:44px;margin-bottom:5px"></div><div class="skel" style="height:10px;width:70px;margin-bottom:10px"></div><div class="skel" style="height:18px;width:64px"></div><div class="skel" style="height:10px;width:52px;margin-top:5px"></div></div>
+    <div class="mc"><div class="skel" style="height:10px;width:44px;margin-bottom:5px"></div><div class="skel" style="height:10px;width:70px;margin-bottom:10px"></div><div class="skel" style="height:18px;width:64px"></div><div class="skel" style="height:10px;width:52px;margin-top:5px"></div></div>
+    <div class="mc"><div class="skel" style="height:10px;width:44px;margin-bottom:5px"></div><div class="skel" style="height:10px;width:70px;margin-bottom:10px"></div><div class="skel" style="height:18px;width:64px"></div><div class="skel" style="height:10px;width:52px;margin-top:5px"></div></div>
+    <div class="mc"><div class="skel" style="height:10px;width:44px;margin-bottom:5px"></div><div class="skel" style="height:10px;width:70px;margin-bottom:10px"></div><div class="skel" style="height:18px;width:64px"></div><div class="skel" style="height:10px;width:52px;margin-top:5px"></div></div>
+    <div class="mc"><div class="skel" style="height:10px;width:44px;margin-bottom:5px"></div><div class="skel" style="height:10px;width:70px;margin-bottom:10px"></div><div class="skel" style="height:18px;width:64px"></div><div class="skel" style="height:10px;width:52px;margin-top:5px"></div></div>
+  </div>
+
+  <div class="section-label">Devisen &amp; Rohstoffe</div>
+  <div class="market-grid" id="fxGrid">
+    <div class="mc"><div class="skel" style="height:10px;width:44px;margin-bottom:5px"></div><div class="skel" style="height:10px;width:70px;margin-bottom:10px"></div><div class="skel" style="height:18px;width:64px"></div><div class="skel" style="height:10px;width:52px;margin-top:5px"></div></div>
+    <div class="mc"><div class="skel" style="height:10px;width:44px;margin-bottom:5px"></div><div class="skel" style="height:10px;width:70px;margin-bottom:10px"></div><div class="skel" style="height:18px;width:64px"></div><div class="skel" style="height:10px;width:52px;margin-top:5px"></div></div>
+    <div class="mc"><div class="skel" style="height:10px;width:44px;margin-bottom:5px"></div><div class="skel" style="height:10px;width:70px;margin-bottom:10px"></div><div class="skel" style="height:18px;width:64px"></div><div class="skel" style="height:10px;width:52px;margin-top:5px"></div></div>
+    <div class="mc"><div class="skel" style="height:10px;width:44px;margin-bottom:5px"></div><div class="skel" style="height:10px;width:70px;margin-bottom:10px"></div><div class="skel" style="height:18px;width:64px"></div><div class="skel" style="height:10px;width:52px;margin-top:5px"></div></div>
+    <div class="mc"><div class="skel" style="height:10px;width:44px;margin-bottom:5px"></div><div class="skel" style="height:10px;width:70px;margin-bottom:10px"></div><div class="skel" style="height:18px;width:64px"></div><div class="skel" style="height:10px;width:52px;margin-top:5px"></div></div>
+    <div class="mc"><div class="skel" style="height:10px;width:44px;margin-bottom:5px"></div><div class="skel" style="height:10px;width:70px;margin-bottom:10px"></div><div class="skel" style="height:18px;width:64px"></div><div class="skel" style="height:10px;width:52px;margin-top:5px"></div></div>
+  </div>
+
+  <div class="lower-grid" style="margin-top:4px">
+    <div>
+      <div class="section-label">Makro-Snapshot</div>
+      <div class="macro-grid" id="macroGrid">
+        <div class="macro-card"><div class="skel" style="height:9px;width:60px;margin-bottom:7px"></div><div class="skel" style="height:20px;width:50px"></div></div>
+        <div class="macro-card"><div class="skel" style="height:9px;width:60px;margin-bottom:7px"></div><div class="skel" style="height:20px;width:50px"></div></div>
+        <div class="macro-card"><div class="skel" style="height:9px;width:60px;margin-bottom:7px"></div><div class="skel" style="height:20px;width:50px"></div></div>
+        <div class="macro-card"><div class="skel" style="height:9px;width:60px;margin-bottom:7px"></div><div class="skel" style="height:20px;width:50px"></div></div>
+      </div>
+    </div>
+    <div>
+      <div class="section-label">Tagesperformance</div>
+      <div class="chart-card">
+        <div class="chart-tabs">
+          <button class="chart-tab active" onclick="switchTab('idx',this)">Indizes</button>
+          <button class="chart-tab" onclick="switchTab('fx',this)">FX &amp; Rohstoffe</button>
+        </div>
+        <div class="chart-wrap"><canvas id="perfChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label">KI-Analyse</div>
+  <div class="briefing-card">
+    <div class="briefing-header">
+      <div class="ai-label"><span class="pulse"></span> Claude — Tagesanalyse</div>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text3)" id="briefingTs"></span>
+    </div>
+    <div class="briefing-text" id="briefingContent">
+      <p><span class="skel" style="height:14px;width:95%;margin-bottom:8px"></span></p>
+      <p><span class="skel" style="height:14px;width:83%"></span></p>
+    </div>
+  </div>
+
+  <div class="section-label">Low P/E Aktien — S&amp;P 500 (Top 25)</div>
+  <div class="pe-wrapper">
+    <div class="pe-card">
+      <div class="pe-toolbar">
+        <div class="pe-toolbar-left">
+          <span class="pe-info" id="peCount">25 Aktien · KGV &lt; 11 · S&amp;P 500 Ø ~26</span>
+          <select class="pe-filter" id="sectorFilter" onchange="filterPE()">
+            <option value="">Alle Sektoren</option>
+          </select>
+        </div>
+        <span class="pe-info">Spalte klicken zum Sortieren</span>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="pe-table">
+          <thead><tr>
+            <th>#</th>
+            <th onclick="sortPE('ticker')">Ticker</th>
+            <th onclick="sortPE('company')">Unternehmen</th>
+            <th onclick="sortPE('sector')">Sektor</th>
+            <th class="num" onclick="sortPE('pe')">KGV</th>
+            <th class="num" onclick="sortPE('price')">Kurs (USD)</th>
+            <th class="num" onclick="sortPE('pct')">Tag %</th>
+          </tr></thead>
+          <tbody id="peTableBody">
+            <tr><td colspan="7" style="padding:20px;text-align:center;color:var(--text3);font-size:12px">Wird geladen…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <div class="pe-chart-card">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);margin-bottom:12px">KGV Visualisierung (Top 15)</div>
+        <div class="pe-chart-wrap" id="peChartWrap"><canvas id="peChart"></canvas></div>
+        <div class="pe-note">Gestrichelt = S&amp;P 500 Ø ~26 · Quelle: GuruFocus Apr 2026</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer" id="footerTs">Lädt…</div>
+</div>
+
+<script>
+// ─── COMPAT: AbortController with setTimeout (no AbortSignal.timeout) ─────────
+function makeAbortSignal(ms) {
+  const ctrl = new AbortController();
+  setTimeout(() => ctrl.abort(), ms);
+  return ctrl.signal;
+}
+
+// ─── CONFIG ───────────────────────────────────────────────────────────────────
+const INDICES = [
+  {sym:'DAX',     name:'DAX 40',        yhoo:'%5EGDAXI'   },
+  {sym:'STOXX50', name:'Euro Stoxx 50', yhoo:'%5ESTOXX50E'},
+  {sym:'S&P 500', name:'S&P 500',       yhoo:'%5EGSPC'    },
+  {sym:'NASDAQ',  name:'Nasdaq Comp.',  yhoo:'%5EIXIC'    },
+  {sym:'DOW',     name:'Dow Jones',     yhoo:'%5EDJI'     },
+  {sym:'NIKKEI',  name:'Nikkei 225',    yhoo:'%5EN225'    },
+];
+const FX_LIST = [
+  {sym:'EUR/USD',name:'Euro / US-Dollar',        yhoo:'EURUSD%3DX',dec:4},
+  {sym:'EUR/GBP',name:'Euro / Brit. Pfund',       yhoo:'EURGBP%3DX',dec:4},
+  {sym:'EUR/JPY',name:'Euro / Jap. Yen',          yhoo:'EURJPY%3DX',dec:2},
+  {sym:'EUR/CHF',name:'Euro / Schweizer Franken', yhoo:'EURCHF%3DX',dec:4},
+  {sym:'GOLD',   name:'Gold (USD/oz)',             yhoo:'GC%3DF',    dec:0},
+  {sym:'WTI ÖL', name:'Rohöl WTI (USD/bbl)',      yhoo:'CL%3DF',    dec:2},
+];
+const MACRO = [
+  {label:'EZB Leitzins',  val:'2,65 %',sub:'Einlagensatz (Mrz 2025)'},
+  {label:'Fed Funds Rate',val:'4,50 %',sub:'Upper bound'},
+  {label:'Inflation EU',  val:'~2,2 %',sub:'HVPI Feb. 2025'},
+  {label:'Inflation USA', val:'~2,8 %',sub:'CPI Feb. 2025'},
+];
+const PE_STOCKS = [
+  {ticker:'ALL',  company:'Allstate Corp',              sector:'Versicherung',   pe:5.36},
+  {ticker:'CMCSA',company:'Comcast Corp',               sector:'Medien/Telekom', pe:5.37},
+  {ticker:'GM',   company:'General Motors',             sector:'Automobil',      pe:5.64},
+  {ticker:'CHTR', company:'Charter Communications',     sector:'Medien/Telekom', pe:5.84},
+  {ticker:'EIX',  company:'Edison International',       sector:'Versorger',      pe:6.22},
+  {ticker:'HPQ',  company:'HP Inc',                     sector:'Technologie',    pe:7.00},
+  {ticker:'SYF',  company:'Synchrony Financial',        sector:'Finanzdienstl.', pe:7.06},
+  {ticker:'VZ',   company:'Verizon Communications',     sector:'Medien/Telekom', pe:7.38},
+  {ticker:'SOLV', company:'Solventum Corp',              sector:'Gesundheit',     pe:7.56},
+  {ticker:'ACGL', company:'Arch Capital Group',         sector:'Versicherung',   pe:7.95},
+  {ticker:'GIS',  company:'General Mills',              sector:'Konsumgüter',    pe:8.06},
+  {ticker:'UHS',  company:'Universal Health Services',  sector:'Gesundheit',     pe:8.10},
+  {ticker:'PYPL', company:'PayPal Holdings',            sector:'Finanzdienstl.', pe:8.17},
+  {ticker:'EG',   company:'Everest Group',              sector:'Versicherung',   pe:8.36},
+  {ticker:'DAL',  company:'Delta Air Lines',            sector:'Luftfahrt',      pe:8.49},
+  {ticker:'FISV', company:'Fiserv Inc',                 sector:'Finanzdienstl.', pe:8.99},
+  {ticker:'T',    company:'AT&T Inc',                   sector:'Medien/Telekom', pe:9.12},
+  {ticker:'UAL',  company:'United Airlines Holdings',   sector:'Luftfahrt',      pe:9.23},
+  {ticker:'PRU',  company:'Prudential Financial',       sector:'Versicherung',   pe:9.26},
+  {ticker:'TROW', company:'T. Rowe Price Group',        sector:'Finanzdienstl.', pe:9.43},
+  {ticker:'GL',   company:'Globe Life Inc',             sector:'Versicherung',   pe:9.79},
+  {ticker:'HIG',  company:'Hartford Financial Services',sector:'Versicherung',   pe:9.86},
+  {ticker:'CINF', company:'Cincinnati Financial',       sector:'Versicherung',   pe:10.40},
+  {ticker:'PGR',  company:'Progressive Corp',           sector:'Versicherung',   pe:10.54},
+  {ticker:'PHM',  company:'PulteGroup Inc',             sector:'Immobilien',     pe:10.60},
+];
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+let chartInst=null, chartData={idx:null,fx:null};
+let peData=PE_STOCKS.map(s=>({...s,price:null,pct:null}));
+let peSortKey='pe',peSortDir='asc',peFilter='',peChartInst=null;
+
+// ─── HELPERS ──────────────────────────────────────────────────────────────────
+const isDark=()=>window.matchMedia('(prefers-color-scheme:dark)').matches;
+const de=(n,d)=>n==null?'—':n.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const sgn=v=>v>=0?'+':'';
+const cls=v=>v>0?'pos':v<0?'neg':'neu';
+
+// ─── FETCH WITH COMPAT TIMEOUT ────────────────────────────────────────────────
+async function fetchCompat(url, opts, timeoutMs) {
+  const signal = makeAbortSignal(timeoutMs || 8000);
+  return fetch(url, Object.assign({}, opts, {signal}));
+}
+
+// ─── YAHOO FINANCE ────────────────────────────────────────────────────────────
+async function fetchYahoo(ticker) {
+  // Try query1 first, then query2 as fallback
+  const urls = [
+    `https://query1.finance.yahoo.com/v8/finance/chart/${ticker}?interval=1d&range=2d`,
+    `https://query2.finance.yahoo.com/v8/finance/chart/${ticker}?interval=1d&range=2d`,
+  ];
+  for (const url of urls) {
+    try {
+      const r = await fetchCompat(url, {headers:{Accept:'application/json'}}, 8000);
+      if (!r.ok) continue;
+      const d = await r.json();
+      const m = d?.chart?.result?.[0]?.meta;
+      if (!m || m.regularMarketPrice == null) continue;
+      const price = m.regularMarketPrice;
+      const prev  = m.previousClose ?? m.chartPreviousClose ?? price;
+      const chg   = price - prev;
+      return {price, chg, pct: prev ? (chg/prev)*100 : 0};
+    } catch(e) {
+      console.warn('Yahoo failed:', ticker, url, e.message);
+    }
+  }
+  return null;
+}
+
+// ─── CARD HTML ────────────────────────────────────────────────────────────────
+function cardHTML(sym,name,d,dec) {
+  if (!d) return `<div class="mc"><div class="mc-sym">${sym}</div><div class="mc-nm">${name}</div><div class="mc-price" style="color:var(--text3)">N/A</div><div class="mc-chg neu">—</div></div>`;
+  return `<div class="mc"><div class="mc-sym">${sym}</div><div class="mc-nm">${name}</div><div class="mc-price">${de(d.price,dec)}</div><div class="mc-chg ${cls(d.pct)}">${sgn(d.chg)}${de(d.chg,2)} (${sgn(d.pct)}${de(d.pct,2)}%)</div></div>`;
+}
+
+// ─── PERF CHART ───────────────────────────────────────────────────────────────
+function buildPerfChart(labels,values,colors) {
+  if (chartInst) chartInst.destroy();
+  const dark=isDark(),gc=dark?'rgba(255,255,255,.07)':'rgba(0,0,0,.06)',tc=dark?'rgba(255,255,255,.4)':'rgba(0,0,0,.4)';
+  chartInst=new Chart(document.getElementById('perfChart'),{
+    type:'bar',
+    data:{labels,datasets:[{data:values,backgroundColor:colors,borderRadius:4,borderSkipped:false}]},
+    options:{
+      responsive:true,maintainAspectRatio:false,indexAxis:'y',
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` ${c.raw>=0?'+':''}${c.raw.toFixed(2)}%`}}},
+      scales:{
+        x:{grid:{color:gc},ticks:{color:tc,callback:v=>v+'%',font:{size:11,family:"'JetBrains Mono',monospace"}},border:{display:false}},
+        y:{grid:{display:false},ticks:{color:tc,font:{size:11,family:"'JetBrains Mono',monospace"}},border:{display:false}}
+      }
+    }
+  });
+}
+
+function makeChartData(items,results) {
+  const green=isDark()?'#2db87a':'#0f8a5f',red=isDark()?'#e05050':'#b83232';
+  const labels=[],values=[],colors=[];
+  items.forEach((it,i)=>{
+    if(results[i]?.pct!=null){
+      labels.push(it.sym);
+      values.push(parseFloat(results[i].pct.toFixed(2)));
+      colors.push(results[i].pct>=0?green:red);
+    }
+  });
+  return {labels,values,colors};
+}
+
+function switchTab(key,btn){
+  document.querySelectorAll('.chart-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  const d=chartData[key];if(d)buildPerfChart(d.labels,d.values,d.colors);
+}
+
+// ─── AI BRIEFING ──────────────────────────────────────────────────────────────
+async function loadBriefing(summary) {
+  const today=new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  try {
+    const r=await fetchCompat('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',max_tokens:1000,
+        tools:[{type:'web_search_20250305',name:'web_search'}],
+        messages:[{role:'user',content:`Du bist Finanzanalyst. Heute ist ${today}.\n\nMarktdaten:\n${summary}\n\nErstelle ein prägnantes Morning Briefing auf Deutsch (4–5 Absätze, ~220 Wörter) für Finanz-Controller bei Durst Group (Drucktechnologie, international, FX-Exposure EUR/USD). 1. Aktienmarktlage 2. FX & Rohstoffe 3. Makrokontext 4. Controlling-Hinweise. Fließtext, sachlich.`}]
+      })
+    }, 30000);
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const data=await r.json();
+    const text=data.content.filter(b=>b.type==='text').map(b=>b.text).join('\n').trim();
+    document.getElementById('briefingContent').innerHTML=text.split(/\n+/).filter(p=>p.trim()).map(p=>`<p>${p}</p>`).join('');
+    document.getElementById('briefingTs').textContent=new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+  } catch(e) {
+    document.getElementById('briefingContent').innerHTML=`<p style="color:var(--text3);font-style:italic">KI-Analyse nicht verfügbar (${e.message})</p>`;
+  }
+}
+
+// ─── PE TABLE ─────────────────────────────────────────────────────────────────
+async function loadPEPrices() {
+  // Load PE stock prices in small batches to avoid overwhelming
+  const results=[];
+  for (const s of PE_STOCKS) {
+    results.push(await fetchYahoo(s.ticker));
+  }
+  peData=PE_STOCKS.map((s,i)=>({...s,price:results[i]?.price??null,pct:results[i]?.pct??null}));
+  const sectors=[...new Set(peData.map(s=>s.sector))].sort();
+  document.getElementById('sectorFilter').innerHTML='<option value="">Alle Sektoren</option>'+sectors.map(s=>`<option value="${s}">${s}</option>`).join('');
+  renderPETable();renderPEChart();
+}
+
+function filterPE(){peFilter=document.getElementById('sectorFilter').value;renderPETable();renderPEChart();}
+function sortPE(key){peSortDir=(peSortKey===key&&peSortDir==='asc')?'desc':'asc';peSortKey=key;renderPETable();}
+function getFiltered(){return peFilter?peData.filter(s=>s.sector===peFilter):peData;}
+function getSorted(data){
+  return [...data].sort((a,b)=>{
+    let va=a[peSortKey],vb=b[peSortKey];
+    if(va==null)va=peSortDir==='asc'?Infinity:-Infinity;
+    if(vb==null)vb=peSortDir==='asc'?Infinity:-Infinity;
+    if(typeof va==='string')return peSortDir==='asc'?va.localeCompare(vb):vb.localeCompare(va);
+    return peSortDir==='asc'?va-vb:vb-va;
+  });
+}
+function peColor(pe){return pe<=7?'pe-good':pe<=9?'pe-mid':'pe-high';}
+function renderPETable(){
+  const sorted=getSorted(getFiltered()),maxPE=Math.max(...sorted.map(s=>s.pe));
+  document.getElementById('peCount').textContent=`${sorted.length} Aktien · KGV < 11 · S&P 500 Ø ~26`;
+  if(!sorted.length){document.getElementById('peTableBody').innerHTML=`<tr><td colspan="7" style="padding:16px;text-align:center;color:var(--text3);font-size:12px">Kein Ergebnis</td></tr>`;return;}
+  document.getElementById('peTableBody').innerHTML=sorted.map((s,i)=>{
+    const bW=Math.round((s.pe/maxPE)*100);
+    const pCol=s.pct==null?'neu':s.pct>0?'pos':s.pct<0?'neg':'neu';
+    const pStr=s.pct==null?'—':`${s.pct>=0?'+':''}${s.pct.toFixed(2)}%`;
+    const prStr=s.price==null?'—':s.price.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2});
+    return `<tr>
+      <td class="td-r">${i+1}</td><td class="td-t">${s.ticker}</td>
+      <td class="td-c" title="${s.company}">${s.company}</td>
+      <td class="td-s">${s.sector}</td>
+      <td class="num td-pe ${peColor(s.pe)}">${s.pe.toFixed(2)}<span class="pe-bar-bg"><span class="pe-bar-fill" style="width:${bW}%"></span></span></td>
+      <td class="num" style="font-family:'JetBrains Mono',monospace">${prStr}</td>
+      <td class="num ${pCol}" style="font-family:'JetBrains Mono',monospace">${pStr}</td>
+    </tr>`;
+  }).join('');
+}
+function renderPEChart(){
+  const sorted=[...getFiltered()].sort((a,b)=>a.pe-b.pe).slice(0,15);
+  const dark=isDark(),gc=dark?'rgba(255,255,255,.07)':'rgba(0,0,0,.06)',tc=dark?'rgba(255,255,255,.4)':'rgba(0,0,0,.4)';
+  const bc=sorted.map(s=>s.pe<=7?(dark?'#2db87a':'#0f8a5f'):s.pe<=9?(dark?'#e8a050':'#b87333'):(dark?'#8a8a82':'#9b9b94'));
+  document.getElementById('peChartWrap').style.height=(sorted.length*28+40)+'px';
+  if(peChartInst)peChartInst.destroy();
+  peChartInst=new Chart(document.getElementById('peChart'),{
+    type:'bar',
+    data:{
+      labels:sorted.map(s=>s.ticker),
+      datasets:[
+        {data:sorted.map(s=>s.pe),backgroundColor:bc,borderRadius:3,borderSkipped:false,label:'KGV'},
+        {data:Array(sorted.length).fill(26),type:'line',borderColor:dark?'rgba(255,255,255,.22)':'rgba(0,0,0,.18)',borderWidth:1.5,borderDash:[4,3],pointRadius:0,label:'S&P Ø',fill:false}
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,indexAxis:'y',
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.datasetIndex===0?` KGV: ${c.raw.toFixed(2)}`:`S&P 500 Ø: ~${c.raw}`}}},
+      scales:{
+        x:{min:0,max:28,grid:{color:gc},ticks:{color:tc,font:{size:10,family:"'JetBrains Mono',monospace"}},border:{display:false}},
+        y:{grid:{display:false},ticks:{color:tc,font:{size:11,family:"'JetBrains Mono',monospace"}},border:{display:false}}
+      }
+    }
+  });
+}
+
+// ─── MAIN ─────────────────────────────────────────────────────────────────────
+async function loadAll() {
+  const btn=document.getElementById('refreshBtn');
+  btn.classList.add('loading');
+  document.getElementById('statusBadge').textContent='● Lädt…';
+  document.getElementById('dateDisplay').textContent=
+    new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).toUpperCase();
+
+  // Fetch indices and FX in parallel
+  const [indRes,fxRes]=await Promise.all([
+    Promise.all(INDICES.map(i=>fetchYahoo(i.yhoo))),
+    Promise.all(FX_LIST.map(f=>fetchYahoo(f.yhoo))),
+  ]);
+
+  document.getElementById('indicesGrid').innerHTML=INDICES.map((idx,i)=>cardHTML(idx.sym,idx.name,indRes[i],0)).join('');
+  document.getElementById('fxGrid').innerHTML=FX_LIST.map((fx,i)=>cardHTML(fx.sym,fx.name,fxRes[i],fx.dec)).join('');
+
+  document.getElementById('macroGrid').innerHTML=MACRO.map(m=>
+    `<div class="macro-card"><div class="mlabel">${m.label}</div><div class="mval">${m.val}</div><div class="msub">${m.sub}</div></div>`
+  ).join('');
+
+  chartData.idx=makeChartData(INDICES,indRes);
+  chartData.fx=makeChartData(FX_LIST,fxRes);
+  buildPerfChart(chartData.idx.labels,chartData.idx.values,chartData.idx.colors);
+
+  const lines=[];
+  INDICES.forEach((idx,i)=>{if(indRes[i])lines.push(`${idx.sym}: ${de(indRes[i].price,0)} (${sgn(indRes[i].pct)}${de(indRes[i].pct,2)}%)`);});
+  FX_LIST.forEach((fx,i)=>{if(fxRes[i])lines.push(`${fx.sym}: ${de(fxRes[i].price,fx.dec)} (${sgn(fxRes[i].pct)}${de(fxRes[i].pct,2)}%)`);});
+
+  // AI briefing and PE prices run in background (don't block UI)
+  loadBriefing(lines.join('\n'));
+  loadPEPrices();
+
+  const ts=new Date().toLocaleTimeString('de-DE');
+  document.getElementById('footerTs').textContent=`Zuletzt aktualisiert: ${ts}  ·  Kurse: Yahoo Finance  ·  Analyse: Claude AI`;
+  document.getElementById('statusBadge').textContent=`● ${ts}`;
+  btn.classList.remove('loading');
+}
+
+// Init
+document.getElementById('dateDisplay').textContent=
+  new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).toUpperCase();
+renderPETable();
+renderPEChart();
+loadAll();
+</script>
+</body>
+</html>
