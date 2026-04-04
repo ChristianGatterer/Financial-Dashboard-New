@@ -224,14 +224,14 @@ var INDICES = [
   {sym:'NIKKEI',  name:'Japan (EWJ)',        fh:'EWJ',  dec:2}
 ];
 
-// FX: use ETF proxies since OANDA requires paid plan on Finnhub
+// FX via Finnhub /forex/rates endpoint (base currency = EUR)
 var FX = [
-  {sym:'EUR/USD', name:'Euro/USD (FXE)',      fh:'FXE',  dec:2},
-  {sym:'EUR/GBP', name:'GBP hedge (FXB)',     fh:'FXB',  dec:2},
-  {sym:'USD/JPY', name:'Yen hedge (FXY)',      fh:'FXY',  dec:2},
-  {sym:'CHF',     name:'Franken (FXF)',        fh:'FXF',  dec:2},
-  {sym:'WTI ÖL',  name:'Rohöl WTI (USO)',     fh:'USO',  dec:2},
-  {sym:'GOLD',    name:'Gold (GLD)',           fh:'GLD',  dec:2}
+  {sym:'EUR/USD', name:'Euro / US-Dollar',        key:'USD', dec:4},
+  {sym:'EUR/GBP', name:'Euro / Brit. Pfund',       key:'GBP', dec:4},
+  {sym:'EUR/JPY', name:'Euro / Jap. Yen',          key:'JPY', dec:2},
+  {sym:'EUR/CHF', name:'Euro / Schweizer Franken', key:'CHF', dec:4},
+  {sym:'WTI ÖL',  name:'Rohöl WTI (USO)',          key:null,  fh:'USO', dec:2},
+  {sym:'GOLD',    name:'Gold (GLD)',                key:null,  fh:'GLD', dec:2}
 ];
 
 var MACRO = [
@@ -357,10 +357,40 @@ async function loadIndices() {
 }
 
 async function loadFX() {
+  // Finnhub /forex/rates?base=EUR returns all rates vs EUR at once
+  var ratesData = null;
+  var prevRatesData = null;
+  try {
+    var r = await fetch(FHBASE + '/forex/rates?base=EUR&token=' + KEY);
+    if (r.ok) {
+      ratesData = await r.json();
+    }
+    // Get yesterday's rates for % change calculation
+    var yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    var yStr = yesterday.toISOString().split('T')[0];
+    // Note: historical rates not on free tier, we skip % for FX
+  } catch(e) {
+    console.warn('FX rates error:', e.message);
+  }
+
   var results = [];
   for (var i = 0; i < FX.length; i++) {
-    results.push(await fhQuote(FX[i].fh));
-    await new Promise(function(r){ setTimeout(r, 100); });
+    var fx = FX[i];
+    if (fx.key && ratesData && ratesData.quote) {
+      var rate = ratesData.quote[fx.key];
+      if (rate) {
+        results.push({price: rate, chg: 0, pct: 0});
+      } else {
+        results.push(null);
+      }
+    } else if (fx.fh) {
+      // Stocks/ETFs via /quote
+      results.push(await fhQuote(fx.fh));
+      await new Promise(function(r){ setTimeout(r, 100); });
+    } else {
+      results.push(null);
+    }
   }
   return results;
 }
