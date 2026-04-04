@@ -375,7 +375,10 @@ function saveKey() {
   var v = document.getElementById('ki').value.trim();
   if (!v) { alert('Please enter an API Key.'); return; }
   KEY = v;
-  try { localStorage.setItem('fh_key', KEY); } catch(e) {}
+  try {
+    localStorage.setItem('fh_key', KEY);
+    location.hash = KEY;
+  } catch(e) {}
   document.getElementById('ban').classList.add('hidden');
   loadAll();
 }
@@ -784,7 +787,20 @@ function calcHedge() {
 document.getElementById('dt').textContent = new Date().toLocaleDateString('en-US', {weekday:'long', day:'numeric', month:'long', year:'numeric'}).toUpperCase();
 renderPETable();
 renderPEChart();
-try { KEY = localStorage.getItem('fh_key') || ''; } catch(e) { KEY = ''; }
+
+// Try multiple key sources: URL hash, URL param, localStorage
+try {
+  var hashKey = location.hash.replace('#','').trim();
+  var paramKey = new URLSearchParams(location.search).get('k') || '';
+  var storedKey = localStorage.getItem('fh_key') || '';
+  KEY = hashKey || paramKey || storedKey || '';
+  if (KEY) {
+    // Save to all locations for persistence
+    localStorage.setItem('fh_key', KEY);
+    if (!location.hash) location.hash = KEY;
+  }
+} catch(e) { KEY = ''; }
+
 if (KEY) {
   document.getElementById('ki').value = KEY;
   document.getElementById('ban').classList.add('hidden');
