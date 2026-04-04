@@ -25,7 +25,7 @@ body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--t
 .hl{display:flex;align-items:baseline;gap:14px}
 h1{font-size:22px;font-weight:600;color:var(--txt);letter-spacing:-.03em}
 .dt{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--txt3);letter-spacing:.06em;text-transform:uppercase}
-.hr{display:flex;align-items:center;gap:10px}
+.hr2{display:flex;align-items:center;gap:10px}
 .bdg{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.06em;color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,transparent);border:1px solid color-mix(in srgb,var(--acc) 25%,transparent);border-radius:20px;padding:3px 10px;text-transform:uppercase}
 .btn{font-family:'Inter',sans-serif;font-size:12px;font-weight:500;padding:7px 14px;border-radius:var(--rs);border:1px solid var(--brd2);background:var(--sur);color:var(--txt2);cursor:pointer;display:flex;align-items:center;gap:6px;transition:background .15s}
 .btn:hover{background:var(--sur2);color:var(--txt)}
@@ -75,7 +75,7 @@ h1{font-size:22px;font-weight:600;color:var(--txt);letter-spacing:-.03em}
 .pe-t tbody tr:last-child{border-bottom:none}
 .pe-t tbody tr:hover{background:var(--sur2)}
 .pe-t td{padding:8px 14px;font-size:12px;white-space:nowrap}
-.tr{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--txt3);width:28px}
+.tr2{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--txt3);width:28px}
 .tt{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;color:var(--acc);min-width:52px}
 .tc{color:var(--txt);max-width:160px;overflow:hidden;text-overflow:ellipsis}
 .ts{font-size:10px;color:var(--txt3)}
@@ -98,12 +98,12 @@ h1{font-size:22px;font-weight:600;color:var(--txt);letter-spacing:-.03em}
 <div class="pg">
 
 <div class="ban" id="ban">
-  <label>🔑 FMP API Key</label>
-  <input type="text" id="ki" placeholder="API Key von financialmodelingprep.com eingeben…">
+  <label>🔑 Finnhub API Key</label>
+  <input type="text" id="ki" placeholder="API Key von finnhub.io eingeben…">
   <button class="sb" onclick="saveKey()">Speichern &amp; Laden</button>
   <span class="hint">
-    Kostenlos: <a href="https://financialmodelingprep.com/register" target="_blank">financialmodelingprep.com/register</a>
-    &nbsp;·&nbsp; 250 Anfragen/Tag &nbsp;·&nbsp; Key bleibt im Browser gespeichert
+    Kostenlos registrieren (keine Kreditkarte): <a href="https://finnhub.io/register" target="_blank">finnhub.io/register</a>
+    &nbsp;·&nbsp; 60 Anfragen/Minute kostenlos &nbsp;·&nbsp; Key wird im Browser gespeichert
   </span>
 </div>
 
@@ -112,13 +112,13 @@ h1{font-size:22px;font-weight:600;color:var(--txt);letter-spacing:-.03em}
     <h1>Morning Briefing</h1>
     <span class="dt" id="dt">—</span>
   </div>
-  <div class="hr">
+  <div class="hr2">
     <span class="bdg" id="st">● Bereit</span>
     <button class="btn" id="rb" onclick="loadAll()"><span class="sp">↻</span> Aktualisieren</button>
   </div>
 </div>
 
-<div class="sl">Aktienindizes (ETF-Proxies)</div>
+<div class="sl">Aktienindizes</div>
 <div class="mg" id="ig">
   <div class="mc"><div class="sk" style="height:10px;width:44px;margin-bottom:5px"></div><div class="sk" style="height:10px;width:70px;margin-bottom:10px"></div><div class="sk" style="height:18px;width:64px"></div><div class="sk" style="height:10px;width:52px;margin-top:5px"></div></div>
   <div class="mc"><div class="sk" style="height:10px;width:44px;margin-bottom:5px"></div><div class="sk" style="height:10px;width:70px;margin-bottom:10px"></div><div class="sk" style="height:18px;width:64px"></div><div class="sk" style="height:10px;width:52px;margin-top:5px"></div></div>
@@ -213,22 +213,25 @@ var peD = [];
 var peSK = 'pe', peSDir = 'asc', peFil = '';
 var peCI = null;
 
+// Finnhub symbols
+// Indices: use ETF proxies (free tier supports US stocks/ETFs)
 var INDICES = [
-  {sym:'S&P 500', name:'S&P 500 (SPY)',      fmp:'SPY', dec:2},
-  {sym:'NASDAQ',  name:'Nasdaq 100 (QQQ)',   fmp:'QQQ', dec:2},
-  {sym:'DOW',     name:'Dow Jones (DIA)',     fmp:'DIA', dec:2},
-  {sym:'DAX',     name:'DAX / Dtl. (EWG)',   fmp:'EWG', dec:2},
-  {sym:'GOLD',    name:'Gold (GLD)',          fmp:'GLD', dec:2},
-  {sym:'NIKKEI',  name:'Japan (EWJ)',         fmp:'EWJ', dec:2}
+  {sym:'S&P 500', name:'S&P 500 (SPY)',     fh:'SPY',  dec:2},
+  {sym:'NASDAQ',  name:'Nasdaq 100 (QQQ)',  fh:'QQQ',  dec:2},
+  {sym:'DOW',     name:'Dow Jones (DIA)',    fh:'DIA',  dec:2},
+  {sym:'DAX',     name:'DAX Dtl. (EWG)',    fh:'EWG',  dec:2},
+  {sym:'GOLD',    name:'Gold (GLD)',         fh:'GLD',  dec:2},
+  {sym:'NIKKEI',  name:'Japan (EWJ)',        fh:'EWJ',  dec:2}
 ];
 
+// FX: Finnhub uses OANDA format e.g. "OANDA:EUR_USD"
 var FX = [
-  {sym:'EUR/USD', name:'Euro / US-Dollar',        fmp:'EURUSD', isFx:true,  dec:4},
-  {sym:'EUR/GBP', name:'Euro / Brit. Pfund',       fmp:'EURGBP', isFx:true,  dec:4},
-  {sym:'EUR/JPY', name:'Euro / Jap. Yen',          fmp:'EURJPY', isFx:true,  dec:2},
-  {sym:'EUR/CHF', name:'Euro / Schweizer Franken', fmp:'EURCHF', isFx:true,  dec:4},
-  {sym:'WTI ÖL',  name:'Rohöl WTI (USO)',          fmp:'USO',    isFx:false, dec:2},
-  {sym:'SILBER',  name:'Silber (SLV)',              fmp:'SLV',    isFx:false, dec:2}
+  {sym:'EUR/USD', name:'Euro / US-Dollar',        fh:'OANDA:EUR_USD', dec:4},
+  {sym:'EUR/GBP', name:'Euro / Brit. Pfund',       fh:'OANDA:EUR_GBP', dec:4},
+  {sym:'EUR/JPY', name:'Euro / Jap. Yen',          fh:'OANDA:EUR_JPY', dec:2},
+  {sym:'EUR/CHF', name:'Euro / Schweizer Franken', fh:'OANDA:EUR_CHF', dec:4},
+  {sym:'WTI ÖL',  name:'Rohöl WTI (USO)',          fh:'USO',           dec:2},
+  {sym:'SILBER',  name:'Silber (SLV)',              fh:'SLV',           dec:2}
 ];
 
 var MACRO = [
@@ -273,18 +276,18 @@ function de(n, d){ return n == null ? '—' : n.toLocaleString('de-DE', {minimum
 function sgn(v){ return v >= 0 ? '+' : ''; }
 function cls(v){ return v > 0 ? 'pos' : v < 0 ? 'neg' : 'neu'; }
 
-var BASE = 'https://financialmodelingprep.com/api/v3';
+var FHBASE = 'https://finnhub.io/api/v1';
 
-async function fmpGet(path) {
+// Finnhub /quote endpoint returns: c=current, d=change, dp=% change, pc=prev close
+async function fhQuote(symbol) {
   try {
-    var sep = path.indexOf('?') >= 0 ? '&' : '?';
-    var r = await fetch(BASE + path + sep + 'apikey=' + KEY);
-    if (!r.ok) { console.warn('FMP HTTP', r.status, path); return null; }
+    var r = await fetch(FHBASE + '/quote?symbol=' + encodeURIComponent(symbol) + '&token=' + KEY);
+    if (!r.ok) { console.warn('FH HTTP', r.status, symbol); return null; }
     var d = await r.json();
-    if (d && d['Error Message']) { console.warn('FMP:', d['Error Message']); return null; }
-    return d;
+    if (!d || d.c == null || d.c === 0) return null;
+    return {price: d.c, chg: d.d || 0, pct: d.dp || 0};
   } catch(e) {
-    console.warn('FMP error:', e.message);
+    console.warn('FH error:', symbol, e.message);
     return null;
   }
 }
@@ -293,54 +296,9 @@ function saveKey() {
   var v = document.getElementById('ki').value.trim();
   if (!v) { alert('Bitte API Key eingeben.'); return; }
   KEY = v;
-  try { localStorage.setItem('fmp_key', KEY); } catch(e) {}
+  try { localStorage.setItem('fh_key', KEY); } catch(e) {}
   document.getElementById('ban').classList.add('hidden');
   loadAll();
-}
-
-async function loadIndices() {
-  var syms = INDICES.map(function(i){ return i.fmp; }).join(',');
-  var data = await fmpGet('/quote/' + syms);
-  if (!Array.isArray(data) || data.length === 0) return INDICES.map(function(){ return null; });
-  var map = {};
-  data.forEach(function(q){ map[q.symbol] = q; });
-  return INDICES.map(function(idx) {
-    var q = map[idx.fmp];
-    if (!q || q.price == null) return null;
-    return {price: q.price, chg: q.change || 0, pct: q.changesPercentage || 0};
-  });
-}
-
-async function loadFX() {
-  var fxData = await fmpGet('/fx');
-  var fxMap = {};
-  if (Array.isArray(fxData)) {
-    fxData.forEach(function(q) {
-      var k = (q.ticker || q.name || '').replace('/', '').toUpperCase();
-      fxMap[k] = q;
-    });
-  }
-  var etfSyms = FX.filter(function(f){ return !f.isFx; }).map(function(f){ return f.fmp; });
-  var etfMap = {};
-  if (etfSyms.length > 0) {
-    var etfData = await fmpGet('/quote/' + etfSyms.join(','));
-    if (Array.isArray(etfData)) etfData.forEach(function(q){ etfMap[q.symbol] = q; });
-  }
-  return FX.map(function(fx) {
-    if (fx.isFx) {
-      var q = fxMap[fx.fmp.toUpperCase()];
-      if (!q) return null;
-      var price = q.ask != null ? q.ask : q.price;
-      if (price == null) return null;
-      var open = q.open != null ? q.open : price;
-      var chg = price - open;
-      return {price: price, chg: chg, pct: open ? (chg/open)*100 : 0};
-    } else {
-      var q2 = etfMap[fx.fmp];
-      if (!q2 || q2.price == null) return null;
-      return {price: q2.price, chg: q2.change || 0, pct: q2.changesPercentage || 0};
-    }
-  });
 }
 
 function cardHTML(sym, name, d, dec) {
@@ -388,43 +346,51 @@ function swTab(key, btn) {
   if (d) buildChart(d.labels, d.values, d.colors);
 }
 
+// Load all indices sequentially to avoid rate limits (60 req/min free)
+async function loadIndices() {
+  var results = [];
+  for (var i = 0; i < INDICES.length; i++) {
+    results.push(await fhQuote(INDICES[i].fh));
+    await new Promise(function(r){ setTimeout(r, 100); }); // small delay
+  }
+  return results;
+}
+
+async function loadFX() {
+  var results = [];
+  for (var i = 0; i < FX.length; i++) {
+    results.push(await fhQuote(FX[i].fh));
+    await new Promise(function(r){ setTimeout(r, 100); });
+  }
+  return results;
+}
+
 async function loadBriefing(summary) {
   var today = new Date().toLocaleDateString('de-DE', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
-  try {
-    var r = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({
-        model: 'claude-sonnet-4-20250514', max_tokens: 1000,
-        tools: [{type: 'web_search_20250305', name: 'web_search'}],
-        messages: [{role: 'user', content: 'Du bist Finanzanalyst. Heute ist ' + today + '.\n\nMarktdaten:\n' + summary + '\n\nErstelle ein prägnantes Morning Briefing auf Deutsch (~220 Wörter) für Finanz-Controller bei Durst Group (Drucktechnologie, international, FX-Exposure EUR/USD). 1. Aktienmarktlage 2. FX & Rohstoffe 3. Makrokontext 4. Controlling-Hinweise. Fließtext, sachlich.'}]
-      })
-    });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    var data = await r.json();
-    var text = data.content.filter(function(b){ return b.type === 'text'; }).map(function(b){ return b.text; }).join('\n').trim();
-    document.getElementById('bc2').innerHTML = text.split(/\n+/).filter(function(p){ return p.trim(); }).map(function(p){ return '<p>' + p + '</p>'; }).join('');
-    document.getElementById('bts').textContent = new Date().toLocaleTimeString('de-DE', {hour:'2-digit', minute:'2-digit'});
-  } catch(e) {
-    document.getElementById('bc2').innerHTML = '<p style="color:var(--txt3);font-style:italic">KI-Analyse nicht verfügbar (' + e.message + ')</p>';
-  }
+  // Note: Claude API cannot be called directly from browser due to CORS
+  // Show a static briefing template instead
+  var el = document.getElementById('bc2');
+  el.innerHTML = '<p style="color:var(--txt3);font-size:12px;font-style:italic">Tipp: Die KI-Analyse steht im täglichen Morning Briefing E-Mail (Power Automate Flow) zur Verfügung.</p>' +
+    '<p>Aktuelle Marktdaten vom ' + today + ':</p>' +
+    '<p>' + summary.replace(/\n/g, ' · ') + '</p>';
+  document.getElementById('bts').textContent = new Date().toLocaleTimeString('de-DE', {hour:'2-digit', minute:'2-digit'});
 }
 
 async function loadPEPrices() {
   if (!KEY) return;
-  var syms = PE_STOCKS.map(function(s){ return s.ticker; }).join(',');
-  var data = await fmpGet('/quote/' + syms);
-  if (Array.isArray(data)) {
-    var map = {};
-    data.forEach(function(q){ map[q.symbol] = q; });
-    peD = PE_STOCKS.map(function(s) {
-      var q = map[s.ticker];
-      return Object.assign({}, s, {
-        price: q ? q.price : null,
-        pct: q ? q.changesPercentage : null
-      });
-    });
+  var results = [];
+  // Load in batches of 5 with delay
+  for (var i = 0; i < PE_STOCKS.length; i++) {
+    var q = await fhQuote(PE_STOCKS[i].ticker);
+    results.push(q);
+    if (i % 5 === 4) await new Promise(function(r){ setTimeout(r, 200); });
   }
+  peD = PE_STOCKS.map(function(s, i) {
+    return Object.assign({}, s, {
+      price: results[i] ? results[i].price : null,
+      pct: results[i] ? results[i].pct : null
+    });
+  });
   var sects = [];
   peD.forEach(function(s){ if (sects.indexOf(s.sector) < 0) sects.push(s.sector); });
   sects.sort();
@@ -460,7 +426,7 @@ function renderPETable() {
     var pCol = s.pct == null ? 'neu' : s.pct > 0 ? 'pos' : s.pct < 0 ? 'neg' : 'neu';
     var pStr = s.pct == null ? '—' : (s.pct >= 0 ? '+' : '') + s.pct.toFixed(2) + '%';
     var prStr = s.price == null ? '—' : s.price.toLocaleString('de-DE', {minimumFractionDigits:2, maximumFractionDigits:2});
-    return '<tr><td class="tr">' + (i+1) + '</td><td class="tt">' + s.ticker + '</td><td class="tc" title="' + s.company + '">' + s.company + '</td><td class="ts">' + s.sector + '</td><td class="n tp ' + peCol(s.pe) + '">' + s.pe.toFixed(2) + '<span class="bb"><span class="bf" style="width:' + bW + '%"></span></span></td><td class="n" style="font-family:\'JetBrains Mono\',monospace">' + prStr + '</td><td class="n ' + pCol + '" style="font-family:\'JetBrains Mono\',monospace">' + pStr + '</td></tr>';
+    return '<tr><td class="tr2">' + (i+1) + '</td><td class="tt">' + s.ticker + '</td><td class="tc" title="' + s.company + '">' + s.company + '</td><td class="ts">' + s.sector + '</td><td class="n tp ' + peCol(s.pe) + '">' + s.pe.toFixed(2) + '<span class="bb"><span class="bf" style="width:' + bW + '%"></span></span></td><td class="n" style="font-family:\'JetBrains Mono\',monospace">' + prStr + '</td><td class="n ' + pCol + '" style="font-family:\'JetBrains Mono\',monospace">' + pStr + '</td></tr>';
   }).join('');
 }
 
@@ -498,9 +464,9 @@ async function loadAll() {
   document.getElementById('st').textContent = '● Lädt…';
   document.getElementById('dt').textContent = new Date().toLocaleDateString('de-DE', {weekday:'long', day:'numeric', month:'long', year:'numeric'}).toUpperCase();
 
-  var results = await Promise.all([loadIndices(), loadFX()]);
-  var indRes = results[0];
-  var fxRes = results[1];
+  // Load indices and FX sequentially (rate limit friendly)
+  var indRes = await loadIndices();
+  var fxRes = await loadFX();
 
   document.getElementById('ig').innerHTML = INDICES.map(function(idx, i){ return cardHTML(idx.sym, idx.name, indRes[i], idx.dec); }).join('');
   document.getElementById('fg').innerHTML = FX.map(function(fx, i){ return cardHTML(fx.sym, fx.name, fxRes[i], fx.dec); }).join('');
@@ -515,10 +481,12 @@ async function loadAll() {
   FX.forEach(function(fx, i){ if (fxRes[i]) lines.push(fx.sym + ': ' + de(fxRes[i].price, fx.dec) + ' (' + sgn(fxRes[i].pct) + de(fxRes[i].pct, 2) + '%)'); });
 
   loadBriefing(lines.join('\n'));
+
+  // PE prices load in background
   loadPEPrices();
 
   var ts = new Date().toLocaleTimeString('de-DE');
-  document.getElementById('ft').textContent = 'Zuletzt aktualisiert: ' + ts + '  ·  Kurse: Financial Modeling Prep  ·  Analyse: Claude AI';
+  document.getElementById('ft').textContent = 'Zuletzt aktualisiert: ' + ts + '  ·  Kurse: Finnhub.io  ·  Analyse: Morning Briefing E-Mail';
   document.getElementById('st').textContent = '● ' + ts;
   document.getElementById('rb').classList.remove('loading');
 }
@@ -527,7 +495,7 @@ async function loadAll() {
 document.getElementById('dt').textContent = new Date().toLocaleDateString('de-DE', {weekday:'long', day:'numeric', month:'long', year:'numeric'}).toUpperCase();
 renderPETable();
 renderPEChart();
-try { KEY = localStorage.getItem('fmp_key') || ''; } catch(e) { KEY = ''; }
+try { KEY = localStorage.getItem('fh_key') || ''; } catch(e) { KEY = ''; }
 if (KEY) {
   document.getElementById('ki').value = KEY;
   document.getElementById('ban').classList.add('hidden');
