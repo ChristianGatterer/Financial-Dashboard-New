@@ -224,14 +224,15 @@ var INDICES = [
   {sym:'NIKKEI',  name:'Japan (EWJ)',        fh:'EWJ',  dec:2}
 ];
 
-// FX via Finnhub /forex/rates endpoint (base currency = EUR)
+// FX via Frankfurter API (ECB rates, free, no API key, CORS-friendly)
+// https://api.frankfurter.dev
 var FX = [
   {sym:'EUR/USD', name:'Euro / US-Dollar',        key:'USD', dec:4},
   {sym:'EUR/GBP', name:'Euro / Brit. Pfund',       key:'GBP', dec:4},
   {sym:'EUR/JPY', name:'Euro / Jap. Yen',          key:'JPY', dec:2},
   {sym:'EUR/CHF', name:'Euro / Schweizer Franken', key:'CHF', dec:4},
-  {sym:'WTI ÖL',  name:'Rohöl WTI (USO)',          key:null,  fh:'USO', dec:2},
-  {sym:'GOLD',    name:'Gold (GLD)',                key:null,  fh:'GLD', dec:2}
+  {sym:'WTI ÖL',  name:'Rohöl WTI (USO)',          key:null, fh:'USO', dec:2},
+  {sym:'GOLD',    name:'Gold (GLD)',                key:null, fh:'GLD', dec:2}
 ];
 
 var MACRO = [
@@ -357,39 +358,40 @@ async function loadIndices() {
 }
 
 async function loadFX() {
-  // Finnhub /forex/rates?base=EUR returns all rates vs EUR at once
-  var ratesData = null;
-  var prevRatesData = null;
+  // Frankfurter API: free ECB rates, no key, CORS-friendly
+  // Returns today's rate AND yesterday's for % change
+  var today = {}, yesterday = {};
   try {
-    var r = await fetch(FHBASE + '/forex/rates?base=EUR&token=' + KEY);
-    if (r.ok) {
-      ratesData = await r.json();
+    var r1 = await fetch('https://api.frankfurter.dev/v1/latest?base=EUR&symbols=USD,GBP,JPY,CHF');
+    if (r1.ok) {
+      var d1 = await r1.json();
+      today = d1.rates || {};
     }
-    // Get yesterday's rates for % change calculation
-    var yesterday = new Date();
-    yesterday.setDate(yesterday.getDate() - 1);
-    var yStr = yesterday.toISOString().split('T')[0];
-    // Note: historical rates not on free tier, we skip % for FX
+    // Get previous business day for % change
+    var r2 = await fetch('https://api.frankfurter.dev/v1/2025-04-02?base=EUR&symbols=USD,GBP,JPY,CHF');
+    if (r2.ok) {
+      var d2 = await r2.json();
+      yesterday = d2.rates || {};
+    }
   } catch(e) {
-    console.warn('FX rates error:', e.message);
+    console.warn('Frankfurter error:', e.message);
   }
 
   var results = [];
   for (var i = 0; i < FX.length; i++) {
     var fx = FX[i];
-    if (fx.key && ratesData && ratesData.quote) {
-      var rate = ratesData.quote[fx.key];
-      if (rate) {
-        results.push({price: rate, chg: 0, pct: 0});
-      } else {
-        results.push(null);
-      }
-    } else if (fx.fh) {
-      // Stocks/ETFs via /quote
-      results.push(await fhQuote(fx.fh));
-      await new Promise(function(r){ setTimeout(r, 100); });
+    if (fx.key) {
+      var price = today[fx.key];
+      var prev  = yesterday[fx.key];
+      if (!price) { results.push(null); continue; }
+      var chg = prev ? price - prev : 0;
+      var pct = prev ? (chg / prev) * 100 : 0;
+      results.push({price: price, chg: chg, pct: pct});
     } else {
-      results.push(null);
+      // ETF via Finnhub
+      var q = await fhQuote(fx.fh);
+      results.push(q);
+      await new Promise(function(r){ setTimeout(r, 150); });
     }
   }
   return results;
