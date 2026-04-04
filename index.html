@@ -375,10 +375,9 @@ function saveKey() {
   var v = document.getElementById('ki').value.trim();
   if (!v) { alert('Please enter an API Key.'); return; }
   KEY = v;
-  try {
-    localStorage.setItem('fh_key', KEY);
-    location.hash = KEY;
-  } catch(e) {}
+  try { localStorage.setItem('fh_key', KEY); } catch(e) {}
+  try { sessionStorage.setItem('fh_key', KEY); } catch(e) {}
+  try { location.hash = KEY; } catch(e) {}
   document.getElementById('ban').classList.add('hidden');
   loadAll();
 }
@@ -645,7 +644,24 @@ function renderPEChart() {
 }
 
 async function loadAll() {
-  if (!KEY) { document.getElementById('ban').classList.remove('hidden'); return; }
+  // Robust key detection from all possible sources
+  if (!KEY) {
+    try {
+      var h = (location.hash || '').replace('#','').trim();
+      var p = new URLSearchParams(location.search).get('k') || '';
+      var s = localStorage.getItem('fh_key') || '';
+      KEY = h || p || s || '';
+    } catch(e) {}
+  }
+
+  if (!KEY) {
+    document.getElementById('ban').classList.remove('hidden');
+    document.getElementById('st').textContent = '● No key';
+    document.getElementById('rb').classList.remove('loading');
+    return;
+  }
+
+  document.getElementById('ban').classList.add('hidden');
   document.getElementById('rb').classList.add('loading');
   document.getElementById('st').textContent = '● Loading…';
   document.getElementById('dt').textContent = new Date().toLocaleDateString('en-US', {weekday:'long', day:'numeric', month:'long', year:'numeric'}).toUpperCase();
@@ -783,31 +799,52 @@ function calcHedge() {
     recBox + plBox;
 }
 
-// Init
-document.getElementById('dt').textContent = new Date().toLocaleDateString('en-US', {weekday:'long', day:'numeric', month:'long', year:'numeric'}).toUpperCase();
-renderPETable();
-renderPEChart();
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+(function() {
+  // Set date immediately
+  try {
+    document.getElementById('dt').textContent = new Date().toLocaleDateString('en-US', {weekday:'long', day:'numeric', month:'long', year:'numeric'}).toUpperCase();
+  } catch(e) {}
 
-// Try multiple key sources: URL hash, URL param, localStorage
-try {
-  var hashKey = location.hash.replace('#','').trim();
-  var paramKey = new URLSearchParams(location.search).get('k') || '';
-  var storedKey = localStorage.getItem('fh_key') || '';
-  KEY = hashKey || paramKey || storedKey || '';
-  if (KEY) {
-    // Save to all locations for persistence
-    localStorage.setItem('fh_key', KEY);
-    if (!location.hash) location.hash = KEY;
+  // Render PE table/chart with static data immediately
+  try { renderPETable(); } catch(e) {}
+  try { renderPEChart(); } catch(e) {}
+
+  // Try every possible key source
+  var key = '';
+  try { key = key || (location.hash || '').replace(/^#/, '').trim(); } catch(e) {}
+  try { key = key || new URLSearchParams(location.search).get('k') || ''; } catch(e) {}
+  try { key = key || localStorage.getItem('fh_key') || ''; } catch(e) {}
+  try { key = key || sessionStorage.getItem('fh_key') || ''; } catch(e) {}
+
+  if (key && key.length > 5) {
+    KEY = key;
+    try { localStorage.setItem('fh_key', KEY); } catch(e) {}
+    try { sessionStorage.setItem('fh_key', KEY); } catch(e) {}
+    try { document.getElementById('ki').value = KEY; } catch(e) {}
+    try { document.getElementById('ban').classList.add('hidden'); } catch(e) {}
+    loadAll();
+  } else {
+    try { document.getElementById('ban').classList.remove('hidden'); } catch(e) {}
+    try { document.getElementById('st').textContent = '● Enter key'; } catch(e) {}
   }
-} catch(e) { KEY = ''; }
+})();
 
-if (KEY) {
-  document.getElementById('ki').value = KEY;
-  document.getElementById('ban').classList.add('hidden');
-  loadAll();
-} else {
-  document.getElementById('ban').classList.remove('hidden');
-}
+// Expose all functions globally so onclick works in any browser/iFrame context
+window.saveKey   = saveKey;
+window.loadAll   = loadAll;
+window.swTab     = swTab;
+window.filterPE  = filterPE;
+window.sortPE    = sortPE;
+window.addRow    = addRow;
+window.removeRow = removeRow;
+window.calcHedge = calcHedge;
+
+// Also attach via event listeners as fallback
+document.addEventListener('DOMContentLoaded', function() {
+  var saveBtn = document.getElementById('ki');
+  if (saveBtn) saveBtn.addEventListener('keydown', function(e){ if(e.key==='Enter') saveKey(); });
+});
 </script>
 </body>
 </html>
