@@ -224,14 +224,14 @@ var INDICES = [
   {sym:'NIKKEI',  name:'Japan (EWJ)',        fh:'EWJ',  dec:2}
 ];
 
-// FX: Finnhub uses OANDA format e.g. "OANDA:EUR_USD"
+// FX: use ETF proxies since OANDA requires paid plan on Finnhub
 var FX = [
-  {sym:'EUR/USD', name:'Euro / US-Dollar',        fh:'OANDA:EUR_USD', dec:4},
-  {sym:'EUR/GBP', name:'Euro / Brit. Pfund',       fh:'OANDA:EUR_GBP', dec:4},
-  {sym:'EUR/JPY', name:'Euro / Jap. Yen',          fh:'OANDA:EUR_JPY', dec:2},
-  {sym:'EUR/CHF', name:'Euro / Schweizer Franken', fh:'OANDA:EUR_CHF', dec:4},
-  {sym:'WTI ÖL',  name:'Rohöl WTI (USO)',          fh:'USO',           dec:2},
-  {sym:'SILBER',  name:'Silber (SLV)',              fh:'SLV',           dec:2}
+  {sym:'EUR/USD', name:'Euro/USD (FXE)',      fh:'FXE',  dec:2},
+  {sym:'EUR/GBP', name:'GBP hedge (FXB)',     fh:'FXB',  dec:2},
+  {sym:'USD/JPY', name:'Yen hedge (FXY)',      fh:'FXY',  dec:2},
+  {sym:'CHF',     name:'Franken (FXF)',        fh:'FXF',  dec:2},
+  {sym:'WTI ÖL',  name:'Rohöl WTI (USO)',     fh:'USO',  dec:2},
+  {sym:'GOLD',    name:'Gold (GLD)',           fh:'GLD',  dec:2}
 ];
 
 var MACRO = [
