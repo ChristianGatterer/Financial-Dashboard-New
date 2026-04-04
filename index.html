@@ -202,10 +202,98 @@ h1{font-size:22px;font-weight:600;color:var(--txt);letter-spacing:-.03em}
   </div>
 </div>
 
+<div class="sl">FX Hedging — USD Exposure Analysis</div>
+<div class="fxh-wrapper">
+  <!-- Input Panel -->
+  <div class="fxh-card">
+    <div class="fxh-title">Enter USD Exposure</div>
+    <div class="fxh-grid">
+      <div class="fxh-group">
+        <div class="fxh-label">Receivables (USD)</div>
+        <div class="fxh-sub">Forderungen · amounts due from customers</div>
+        <div class="fxh-inputs" id="recInputs">
+          <div class="fxh-row">
+            <input class="fxh-in" type="number" placeholder="Amount (USD)" oninput="calcHedge()">
+            <input class="fxh-desc" type="text" placeholder="Description (e.g. Q2 invoices)">
+            <button class="fxh-del" onclick="removeRow(this)">×</button>
+          </div>
+        </div>
+        <button class="fxh-add" onclick="addRow('recInputs')">+ Add receivable</button>
+      </div>
+      <div class="fxh-group">
+        <div class="fxh-label">Payables (USD)</div>
+        <div class="fxh-sub">Verbindlichkeiten · amounts owed to suppliers</div>
+        <div class="fxh-inputs" id="payInputs">
+          <div class="fxh-row">
+            <input class="fxh-in" type="number" placeholder="Amount (USD)" oninput="calcHedge()">
+            <input class="fxh-desc" type="text" placeholder="Description (e.g. supplier payments)">
+            <button class="fxh-del" onclick="removeRow(this)">×</button>
+          </div>
+        </div>
+        <button class="fxh-add" onclick="addRow('payInputs')">+ Add payable</button>
+      </div>
+    </div>
+
+    <!-- Hedging Rate Override -->
+    <div class="fxh-rate-row">
+      <div>
+        <div class="fxh-label">Budgeted EUR/USD Rate</div>
+        <div class="fxh-sub">Rate used in financial planning</div>
+      </div>
+      <input class="fxh-rate-in" type="number" id="budgetRate" placeholder="e.g. 1.0800" step="0.0001" oninput="calcHedge()">
+    </div>
+  </div>
+
+  <!-- Results Panel -->
+  <div class="fxh-results" id="fxhResults">
+    <div class="fxh-result-placeholder">
+      <div style="font-size:28px;margin-bottom:8px">⟳</div>
+      Enter exposure figures on the left to generate hedging analysis
+    </div>
+  </div>
+</div>
+
 <div class="ft" id="ft">Enter API Key to load data</div>
 </div>
 
-<script>
+<style>
+.fxh-wrapper{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:start}
+.fxh-card{background:var(--sur);border:1px solid var(--brd);border-radius:var(--r);padding:20px 22px}
+.fxh-title{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--txt3);margin-bottom:16px}
+.fxh-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:16px}
+.fxh-group{}
+.fxh-label{font-size:12px;font-weight:500;color:var(--txt);margin-bottom:2px}
+.fxh-sub{font-size:10px;color:var(--txt3);margin-bottom:10px}
+.fxh-inputs{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+.fxh-row{display:flex;gap:6px;align-items:center}
+.fxh-in{font-family:'JetBrains Mono',monospace;font-size:12px;padding:6px 10px;border:1px solid var(--brd2);border-radius:var(--rs);background:var(--sur2);color:var(--txt);width:130px;outline:none}
+.fxh-in:focus{border-color:var(--acc)}
+.fxh-desc{font-size:11px;padding:6px 10px;border:1px solid var(--brd2);border-radius:var(--rs);background:var(--sur2);color:var(--txt2);flex:1;outline:none}
+.fxh-desc:focus{border-color:var(--acc)}
+.fxh-del{background:none;border:none;color:var(--txt3);cursor:pointer;font-size:16px;padding:0 4px;line-height:1}
+.fxh-del:hover{color:var(--red)}
+.fxh-add{font-size:11px;color:var(--acc);background:none;border:1px dashed color-mix(in srgb,var(--acc) 40%,transparent);border-radius:var(--rs);padding:4px 10px;cursor:pointer;width:100%}
+.fxh-add:hover{background:color-mix(in srgb,var(--acc) 6%,transparent)}
+.fxh-rate-row{display:flex;align-items:center;justify-content:space-between;padding-top:14px;border-top:1px solid var(--brd);gap:12px}
+.fxh-rate-in{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:500;padding:8px 12px;border:1px solid var(--brd2);border-radius:var(--rs);background:var(--sur2);color:var(--txt);width:130px;outline:none;text-align:right}
+.fxh-rate-in:focus{border-color:var(--acc)}
+.fxh-results{background:var(--sur);border:1px solid var(--brd);border-left:3px solid var(--acc);border-radius:var(--r);padding:20px 22px;min-height:300px}
+.fxh-result-placeholder{color:var(--txt3);font-size:13px;text-align:center;padding:40px 20px;line-height:1.6}
+.fxh-metric{margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--brd)}
+.fxh-metric:last-child{margin-bottom:0;padding-bottom:0;border-bottom:none}
+.fxh-metric-label{font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--txt3);margin-bottom:4px}
+.fxh-metric-value{font-size:22px;font-weight:600;color:var(--txt);letter-spacing:-.02em;line-height:1}
+.fxh-metric-sub{font-size:11px;color:var(--txt2);margin-top:3px}
+.fxh-rec{background:color-mix(in srgb,var(--grn) 10%,var(--sur));border:1px solid color-mix(in srgb,var(--grn) 30%,transparent);border-radius:var(--rs);padding:12px 14px;margin-bottom:10px}
+.fxh-warn{background:color-mix(in srgb,#b87333 10%,var(--sur));border:1px solid color-mix(in srgb,#b87333 30%,transparent);border-radius:var(--rs);padding:12px 14px;margin-bottom:10px}
+.fxh-alert{background:color-mix(in srgb,var(--red) 10%,var(--sur));border:1px solid color-mix(in srgb,var(--red) 30%,transparent);border-radius:var(--rs);padding:12px 14px;margin-bottom:10px}
+.fxh-box-title{font-size:11px;font-weight:500;margin-bottom:4px}
+.fxh-box-text{font-size:12px;color:var(--txt2);line-height:1.5}
+.fxh-rec .fxh-box-title{color:var(--grn)}
+.fxh-warn .fxh-box-title{color:var(--acc2)}
+.fxh-alert .fxh-box-title{color:var(--red)}
+@media(max-width:900px){.fxh-wrapper{grid-template-columns:1fr}.fxh-grid{grid-template-columns:1fr}}
+</style>
 var KEY = '';
 var cInst = null;
 var cData = {i: null, f: null};
@@ -587,6 +675,12 @@ async function loadAll() {
 
   loadBriefing(lines.join('\n'), indRes, fxRes);
 
+  // Feed live EUR/USD into hedging calculator
+  if (fxRes[0] && fxRes[0].price) {
+    liveEURUSD = fxRes[0].price;
+    calcHedge();
+  }
+
   // PE prices load in background
   loadPEPrices();
 
@@ -596,8 +690,105 @@ async function loadAll() {
   document.getElementById('rb').classList.remove('loading');
 }
 
-// Init
-document.getElementById('dt').textContent = new Date().toLocaleDateString('en-US', {weekday:'long', day:'numeric', month:'long', year:'numeric'}).toUpperCase();
+// ─── FX HEDGING CALCULATOR ────────────────────────────────────────────────────
+var liveEURUSD = null; // updated when FX loads
+
+function addRow(containerId) {
+  var container = document.getElementById(containerId);
+  var row = document.createElement('div');
+  row.className = 'fxh-row';
+  row.innerHTML = '<input class="fxh-in" type="number" placeholder="Amount (USD)" oninput="calcHedge()">' +
+    '<input class="fxh-desc" type="text" placeholder="Description">' +
+    '<button class="fxh-del" onclick="removeRow(this)">×</button>';
+  container.appendChild(row);
+}
+
+function removeRow(btn) {
+  btn.parentElement.remove();
+  calcHedge();
+}
+
+function sumInputs(containerId) {
+  var total = 0;
+  var rows = document.querySelectorAll('#' + containerId + ' .fxh-in');
+  rows.forEach(function(inp) {
+    var v = parseFloat(inp.value);
+    if (!isNaN(v) && v > 0) total += v;
+  });
+  return total;
+}
+
+function fmtUSD(n) {
+  if (Math.abs(n) >= 1000000) return (n/1000000).toFixed(2) + 'M';
+  if (Math.abs(n) >= 1000)    return (n/1000).toFixed(0) + 'K';
+  return n.toFixed(0);
+}
+
+function calcHedge() {
+  var rec = sumInputs('recInputs');
+  var pay = sumInputs('payInputs');
+  var net = rec - pay; // positive = net USD receivable (EUR weakening is risk)
+  var eurusd = liveEURUSD || parseFloat(document.getElementById('budgetRate')?.value) || null;
+  var budget = parseFloat(document.getElementById('budgetRate')?.value) || null;
+  var el = document.getElementById('fxhResults');
+
+  if (rec === 0 && pay === 0) {
+    el.innerHTML = '<div class="fxh-result-placeholder"><div style="font-size:28px;margin-bottom:8px">⟳</div>Enter exposure figures on the left to generate hedging analysis</div>';
+    return;
+  }
+
+  // EUR equivalent at live rate
+  var recEUR = eurusd ? rec / eurusd : null;
+  var payEUR = eurusd ? pay / eurusd : null;
+  var netEUR = eurusd ? net / eurusd : null;
+
+  // P&L impact vs budget rate
+  var plImpact = null;
+  if (budget && eurusd && net !== 0) {
+    // If net receivable: stronger USD (lower EURUSD) = gain, weaker USD = loss
+    var recAtBudget = rec / budget;
+    var recAtLive   = rec / eurusd;
+    var payAtBudget = pay / budget;
+    var payAtLive   = pay / eurusd;
+    plImpact = (recAtLive - recAtBudget) - (payAtLive - payAtBudget);
+  }
+
+  // Hedging recommendation logic
+  var rateNote = eurusd ? eurusd.toFixed(4) + ' (live ECB)' : 'no live rate';
+  var absNetM = Math.abs(net) / 1000000;
+
+  var recBox = '';
+  if (Math.abs(net) < 50000) {
+    recBox = '<div class="fxh-rec"><div class="fxh-box-title">✓ Natural hedge</div><div class="fxh-box-text">Net exposure is minimal (USD ' + fmtUSD(Math.abs(net)) + '). Receivables and payables largely offset — no immediate hedging required.</div></div>';
+  } else if (net > 0) {
+    // Net receivable in USD — risk is USD weakening vs EUR
+    var urgency = absNetM > 2 ? 'fxh-alert' : absNetM > 0.5 ? 'fxh-warn' : 'fxh-rec';
+    var urgTitle = absNetM > 2 ? '⚠ High exposure — hedge recommended' : absNetM > 0.5 ? '△ Moderate exposure — consider hedging' : '✓ Low exposure';
+    recBox = '<div class="' + urgency + '"><div class="fxh-box-title">' + urgTitle + '</div><div class="fxh-box-text">Net USD receivable of <strong>USD ' + fmtUSD(net) + '</strong>. Risk: USD weakens vs. EUR, reducing EUR revenue. Consider a <strong>EUR/USD forward sale</strong> (sell USD forward) to lock in current rate of ' + rateNote + '.</div></div>';
+    if (budget && eurusd) {
+      var diff = ((eurusd - budget) / budget * 100);
+      recBox += '<div class="' + (diff > 0 ? 'fxh-rec' : 'fxh-alert') + '"><div class="fxh-box-title">' + (diff > 0 ? '✓ Rate favourable vs. budget' : '⚠ Rate unfavourable vs. budget') + '</div><div class="fxh-box-text">Live EUR/USD (' + eurusd.toFixed(4) + ') is ' + Math.abs(diff).toFixed(1) + '% ' + (diff > 0 ? 'above' : 'below') + ' budget rate (' + budget.toFixed(4) + '). ' + (diff < 0 ? 'Current rate is worse than planned — hedging now locks in a loss vs. budget.' : 'Current rate is better than planned — opportune moment to hedge.') + '</div></div>';
+    }
+  } else {
+    // Net payable in USD — risk is USD strengthening vs EUR
+    var urgency2 = absNetM > 2 ? 'fxh-alert' : absNetM > 0.5 ? 'fxh-warn' : 'fxh-rec';
+    var urgTitle2 = absNetM > 2 ? '⚠ High exposure — hedge recommended' : absNetM > 0.5 ? '△ Moderate exposure — consider hedging' : '✓ Low exposure';
+    recBox = '<div class="' + urgency2 + '"><div class="fxh-box-title">' + urgTitle2 + '</div><div class="fxh-box-text">Net USD payable of <strong>USD ' + fmtUSD(Math.abs(net)) + '</strong>. Risk: USD strengthens vs. EUR, increasing EUR cost. Consider a <strong>EUR/USD forward purchase</strong> (buy USD forward) to lock in current rate of ' + rateNote + '.</div></div>';
+  }
+
+  // P&L impact box
+  var plBox = '';
+  if (plImpact !== null) {
+    var plSign = plImpact >= 0 ? '+' : '';
+    plBox = '<div class="' + (plImpact >= 0 ? 'fxh-rec' : 'fxh-alert') + '"><div class="fxh-box-title">P&L impact vs. budget rate</div><div class="fxh-box-text">At live rate vs. budget: <strong>' + plSign + 'EUR ' + fmtUSD(plImpact) + '</strong> (' + plSign + (plImpact / (rec/budget + pay/budget) * 100).toFixed(1) + '% on total EUR volume). This is the unhedged mark-to-market impact.</div></div>';
+  }
+
+  el.innerHTML =
+    '<div class="fxh-metric"><div class="fxh-metric-label">Gross Receivables</div><div class="fxh-metric-value pos">USD ' + fmtUSD(rec) + '</div>' + (recEUR ? '<div class="fxh-metric-sub">≈ EUR ' + fmtUSD(recEUR) + ' at ' + (eurusd ? eurusd.toFixed(4) : '—') + '</div>' : '') + '</div>' +
+    '<div class="fxh-metric"><div class="fxh-metric-label">Gross Payables</div><div class="fxh-metric-value neg">USD ' + fmtUSD(pay) + '</div>' + (payEUR ? '<div class="fxh-metric-sub">≈ EUR ' + fmtUSD(payEUR) + ' at ' + (eurusd ? eurusd.toFixed(4) : '—') + '</div>' : '') + '</div>' +
+    '<div class="fxh-metric"><div class="fxh-metric-label">Net Exposure</div><div class="fxh-metric-value ' + (net >= 0 ? 'pos' : 'neg') + '">USD ' + (net >= 0 ? '+' : '') + fmtUSD(net) + '</div>' + (netEUR ? '<div class="fxh-metric-sub">≈ EUR ' + (netEUR >= 0 ? '+' : '') + fmtUSD(netEUR) + ' · ' + (net > 0 ? 'Net receivable' : net < 0 ? 'Net payable' : 'Neutral') + '</div>' : '') + '</div>' +
+    recBox + plBox;
+} = new Date().toLocaleDateString('en-US', {weekday:'long', day:'numeric', month:'long', year:'numeric'}).toUpperCase();
 renderPETable();
 renderPEChart();
 try { KEY = localStorage.getItem('fh_key') || ''; } catch(e) { KEY = ''; }
