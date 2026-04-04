@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -99,11 +99,11 @@ h1{font-size:22px;font-weight:600;color:var(--txt);letter-spacing:-.03em}
 
 <div class="ban" id="ban">
   <label>🔑 Finnhub API Key</label>
-  <input type="text" id="ki" placeholder="API Key von finnhub.io eingeben…">
-  <button class="sb" onclick="saveKey()">Speichern &amp; Laden</button>
+  <input type="text" id="ki" placeholder="Enter API Key from finnhub.io…">
+  <button class="sb" onclick="saveKey()">Save &amp; Load</button>
   <span class="hint">
-    Kostenlos registrieren (keine Kreditkarte): <a href="https://finnhub.io/register" target="_blank">finnhub.io/register</a>
-    &nbsp;·&nbsp; 60 Anfragen/Minute kostenlos &nbsp;·&nbsp; Key wird im Browser gespeichert
+    Free registration (no credit card): <a href="https://finnhub.io/register" target="_blank">finnhub.io/register</a>
+    &nbsp;·&nbsp; 60 requests/min free &nbsp;·&nbsp; Key is stored in your browser
   </span>
 </div>
 
@@ -113,12 +113,12 @@ h1{font-size:22px;font-weight:600;color:var(--txt);letter-spacing:-.03em}
     <span class="dt" id="dt">—</span>
   </div>
   <div class="hr2">
-    <span class="bdg" id="st">● Bereit</span>
-    <button class="btn" id="rb" onclick="loadAll()"><span class="sp">↻</span> Aktualisieren</button>
+    <span class="bdg" id="st">● Ready</span>
+    <button class="btn" id="rb" onclick="loadAll()"><span class="sp">↻</span> Refresh</button>
   </div>
 </div>
 
-<div class="sl">Aktienindizes</div>
+<div class="sl">Equity Indices</div>
 <div class="mg" id="ig">
   <div class="mc"><div class="sk" style="height:10px;width:44px;margin-bottom:5px"></div><div class="sk" style="height:10px;width:70px;margin-bottom:10px"></div><div class="sk" style="height:18px;width:64px"></div><div class="sk" style="height:10px;width:52px;margin-top:5px"></div></div>
   <div class="mc"><div class="sk" style="height:10px;width:44px;margin-bottom:5px"></div><div class="sk" style="height:10px;width:70px;margin-bottom:10px"></div><div class="sk" style="height:18px;width:64px"></div><div class="sk" style="height:10px;width:52px;margin-top:5px"></div></div>
@@ -128,7 +128,7 @@ h1{font-size:22px;font-weight:600;color:var(--txt);letter-spacing:-.03em}
   <div class="mc"><div class="sk" style="height:10px;width:44px;margin-bottom:5px"></div><div class="sk" style="height:10px;width:70px;margin-bottom:10px"></div><div class="sk" style="height:18px;width:64px"></div><div class="sk" style="height:10px;width:52px;margin-top:5px"></div></div>
 </div>
 
-<div class="sl">Devisen &amp; Rohstoffe</div>
+<div class="sl">FX &amp; Commodities</div>
 <div class="mg" id="fg">
   <div class="mc"><div class="sk" style="height:10px;width:44px;margin-bottom:5px"></div><div class="sk" style="height:10px;width:70px;margin-bottom:10px"></div><div class="sk" style="height:18px;width:64px"></div><div class="sk" style="height:10px;width:52px;margin-top:5px"></div></div>
   <div class="mc"><div class="sk" style="height:10px;width:44px;margin-bottom:5px"></div><div class="sk" style="height:10px;width:70px;margin-bottom:10px"></div><div class="sk" style="height:18px;width:64px"></div><div class="sk" style="height:10px;width:52px;margin-top:5px"></div></div>
@@ -140,7 +140,7 @@ h1{font-size:22px;font-weight:600;color:var(--txt);letter-spacing:-.03em}
 
 <div class="lg" style="margin-top:4px">
   <div>
-    <div class="sl">Makro-Snapshot</div>
+    <div class="sl">Macro Snapshot</div>
     <div class="mcg" id="mkg">
       <div class="mcc"><div class="sk" style="height:9px;width:60px;margin-bottom:7px"></div><div class="sk" style="height:20px;width:50px"></div></div>
       <div class="mcc"><div class="sk" style="height:9px;width:60px;margin-bottom:7px"></div><div class="sk" style="height:20px;width:50px"></div></div>
@@ -149,21 +149,21 @@ h1{font-size:22px;font-weight:600;color:var(--txt);letter-spacing:-.03em}
     </div>
   </div>
   <div>
-    <div class="sl">Tagesperformance</div>
+    <div class="sl">Daily Performance</div>
     <div class="cc">
       <div class="ct">
-        <button class="ctb active" onclick="swTab('i',this)">Indizes</button>
-        <button class="ctb" onclick="swTab('f',this)">FX &amp; Rohstoffe</button>
+        <button class="ctb active" onclick="swTab('i',this)">Indices</button>
+        <button class="ctb" onclick="swTab('f',this)">FX &amp; Commodities</button>
       </div>
       <div class="cw"><canvas id="pc"></canvas></div>
     </div>
   </div>
 </div>
 
-<div class="sl">KI-Analyse</div>
+<div class="sl">AI Analysis</div>
 <div class="bc">
   <div class="bh">
-    <div class="al"><span class="pu"></span> Claude — Tagesanalyse</div>
+    <div class="al"><span class="pu"></span> Claude — Daily Analysis</div>
     <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--txt3)" id="bts"></span>
   </div>
   <div class="bt" id="bc2">
@@ -172,37 +172,37 @@ h1{font-size:22px;font-weight:600;color:var(--txt);letter-spacing:-.03em}
   </div>
 </div>
 
-<div class="sl">Low P/E Aktien — S&amp;P 500 (Top 25)</div>
+<div class="sl">Low P/E Stocks — S&amp;P 500 (Top 25)</div>
 <div class="pw">
   <div class="pc">
     <div class="pt">
       <div class="ptl">
-        <span class="pi" id="pec">25 Aktien · KGV &lt; 11</span>
-        <select class="pf" id="sf" onchange="filterPE()"><option value="">Alle Sektoren</option></select>
+        <span class="pi" id="pec">25 stocks · P/E &lt; 11</span>
+        <select class="pf" id="sf" onchange="filterPE()"><option value="">All Sectors</option></select>
       </div>
-      <span class="pi">Spalte klicken zum Sortieren</span>
+      <span class="pi">Click column to sort</span>
     </div>
     <div style="overflow-x:auto">
       <table class="pe-t">
         <thead><tr>
-          <th>#</th><th onclick="sortPE('ticker')">Ticker</th><th onclick="sortPE('company')">Unternehmen</th>
-          <th onclick="sortPE('sector')">Sektor</th><th class="n" onclick="sortPE('pe')">KGV</th>
-          <th class="n" onclick="sortPE('price')">Kurs</th><th class="n" onclick="sortPE('pct')">Tag %</th>
+          <th>#</th><th onclick="sortPE('ticker')">Ticker</th><th onclick="sortPE('company')">Company</th>
+          <th onclick="sortPE('sector')">Sector</th><th class="n" onclick="sortPE('pe')">P/E</th>
+          <th class="n" onclick="sortPE('price')">Price</th><th class="n" onclick="sortPE('pct')">Day %</th>
         </tr></thead>
-        <tbody id="pb"><tr><td colspan="7" style="padding:20px;text-align:center;color:var(--txt3);font-size:12px">Wartet auf API Key…</td></tr></tbody>
+        <tbody id="pb"><tr><td colspan="7" style="padding:20px;text-align:center;color:var(--txt3);font-size:12px">Waiting for API Key…</td></tr></tbody>
       </table>
     </div>
   </div>
   <div>
     <div class="pcc">
-      <div style="font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--txt3);margin-bottom:12px">KGV Visualisierung (Top 15)</div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--txt3);margin-bottom:12px">P/E Visualization (Top 15)</div>
       <div class="pcw" id="pcw"><canvas id="pec2"></canvas></div>
-      <div class="pn">Gestrichelt = S&amp;P 500 Ø ~26 · GuruFocus Apr 2026</div>
+      <div class="pn">Dashed = S&amp;P 500 avg. ~26 · GuruFocus Apr 2026</div>
     </div>
   </div>
 </div>
 
-<div class="ft" id="ft">API Key eingeben um Daten zu laden</div>
+<div class="ft" id="ft">Enter API Key to load data</div>
 </div>
 
 <script>
@@ -236,38 +236,38 @@ var FX = [
 ];
 
 var MACRO = [
-  {label:'EZB Leitzins',  val:'2,65 %', sub:'Einlagensatz (Mrz 2025)'},
-  {label:'Fed Funds Rate',val:'4,50 %', sub:'Upper bound'},
-  {label:'Inflation EU',  val:'~2,2 %', sub:'HVPI Feb. 2025'},
-  {label:'Inflation USA', val:'~2,8 %', sub:'CPI Feb. 2025'}
+  {label:'ECB Key Rate',    val:'2.65 %', sub:'Deposit rate (Mar 2025)'},
+  {label:'Fed Funds Rate',  val:'4.50 %', sub:'Upper bound'},
+  {label:'EU Inflation',    val:'~2.2 %', sub:'HICP Feb. 2025'},
+  {label:'US Inflation',    val:'~2.8 %', sub:'CPI Feb. 2025'}
 ];
 
 var PE_STOCKS = [
-  {ticker:'ALL',  company:'Allstate Corp',              sector:'Versicherung',   pe:5.36, price:null, pct:null},
-  {ticker:'CMCSA',company:'Comcast Corp',               sector:'Medien/Telekom', pe:5.37, price:null, pct:null},
-  {ticker:'GM',   company:'General Motors',             sector:'Automobil',      pe:5.64, price:null, pct:null},
-  {ticker:'CHTR', company:'Charter Communications',     sector:'Medien/Telekom', pe:5.84, price:null, pct:null},
-  {ticker:'EIX',  company:'Edison International',       sector:'Versorger',      pe:6.22, price:null, pct:null},
-  {ticker:'HPQ',  company:'HP Inc',                     sector:'Technologie',    pe:7.00, price:null, pct:null},
-  {ticker:'SYF',  company:'Synchrony Financial',        sector:'Finanzdienstl.', pe:7.06, price:null, pct:null},
-  {ticker:'VZ',   company:'Verizon Communications',     sector:'Medien/Telekom', pe:7.38, price:null, pct:null},
-  {ticker:'SOLV', company:'Solventum Corp',              sector:'Gesundheit',     pe:7.56, price:null, pct:null},
-  {ticker:'ACGL', company:'Arch Capital Group',         sector:'Versicherung',   pe:7.95, price:null, pct:null},
-  {ticker:'GIS',  company:'General Mills',              sector:'Konsumgüter',    pe:8.06, price:null, pct:null},
-  {ticker:'UHS',  company:'Universal Health Services',  sector:'Gesundheit',     pe:8.10, price:null, pct:null},
-  {ticker:'PYPL', company:'PayPal Holdings',            sector:'Finanzdienstl.', pe:8.17, price:null, pct:null},
-  {ticker:'EG',   company:'Everest Group',              sector:'Versicherung',   pe:8.36, price:null, pct:null},
-  {ticker:'DAL',  company:'Delta Air Lines',            sector:'Luftfahrt',      pe:8.49, price:null, pct:null},
-  {ticker:'FISV', company:'Fiserv Inc',                 sector:'Finanzdienstl.', pe:8.99, price:null, pct:null},
-  {ticker:'T',    company:'AT&T Inc',                   sector:'Medien/Telekom', pe:9.12, price:null, pct:null},
-  {ticker:'UAL',  company:'United Airlines Holdings',   sector:'Luftfahrt',      pe:9.23, price:null, pct:null},
-  {ticker:'PRU',  company:'Prudential Financial',       sector:'Versicherung',   pe:9.26, price:null, pct:null},
-  {ticker:'TROW', company:'T. Rowe Price Group',        sector:'Finanzdienstl.', pe:9.43, price:null, pct:null},
-  {ticker:'GL',   company:'Globe Life Inc',             sector:'Versicherung',   pe:9.79, price:null, pct:null},
-  {ticker:'HIG',  company:'Hartford Financial Services',sector:'Versicherung',   pe:9.86, price:null, pct:null},
-  {ticker:'CINF', company:'Cincinnati Financial',       sector:'Versicherung',   pe:10.40,price:null, pct:null},
-  {ticker:'PGR',  company:'Progressive Corp',           sector:'Versicherung',   pe:10.54,price:null, pct:null},
-  {ticker:'PHM',  company:'PulteGroup Inc',             sector:'Immobilien',     pe:10.60,price:null, pct:null}
+  {ticker:'ALL',  company:'Allstate Corp',              sector:'Insurance',      pe:5.36, price:null, pct:null},
+  {ticker:'CMCSA',company:'Comcast Corp',               sector:'Media/Telecom',  pe:5.37, price:null, pct:null},
+  {ticker:'GM',   company:'General Motors',             sector:'Automotive',     pe:5.64, price:null, pct:null},
+  {ticker:'CHTR', company:'Charter Communications',     sector:'Media/Telecom',  pe:5.84, price:null, pct:null},
+  {ticker:'EIX',  company:'Edison International',       sector:'Utilities',      pe:6.22, price:null, pct:null},
+  {ticker:'HPQ',  company:'HP Inc',                     sector:'Technology',     pe:7.00, price:null, pct:null},
+  {ticker:'SYF',  company:'Synchrony Financial',        sector:'Financials',     pe:7.06, price:null, pct:null},
+  {ticker:'VZ',   company:'Verizon Communications',     sector:'Media/Telecom',  pe:7.38, price:null, pct:null},
+  {ticker:'SOLV', company:'Solventum Corp',              sector:'Healthcare',     pe:7.56, price:null, pct:null},
+  {ticker:'ACGL', company:'Arch Capital Group',         sector:'Insurance',      pe:7.95, price:null, pct:null},
+  {ticker:'GIS',  company:'General Mills',              sector:'Consumer Stapl.', pe:8.06, price:null, pct:null},
+  {ticker:'UHS',  company:'Universal Health Services',  sector:'Healthcare',     pe:8.10, price:null, pct:null},
+  {ticker:'PYPL', company:'PayPal Holdings',            sector:'Financials',     pe:8.17, price:null, pct:null},
+  {ticker:'EG',   company:'Everest Group',              sector:'Insurance',      pe:8.36, price:null, pct:null},
+  {ticker:'DAL',  company:'Delta Air Lines',            sector:'Airlines',       pe:8.49, price:null, pct:null},
+  {ticker:'FISV', company:'Fiserv Inc',                 sector:'Financials',     pe:8.99, price:null, pct:null},
+  {ticker:'T',    company:'AT&T Inc',                   sector:'Media/Telecom',  pe:9.12, price:null, pct:null},
+  {ticker:'UAL',  company:'United Airlines Holdings',   sector:'Airlines',       pe:9.23, price:null, pct:null},
+  {ticker:'PRU',  company:'Prudential Financial',       sector:'Insurance',      pe:9.26, price:null, pct:null},
+  {ticker:'TROW', company:'T. Rowe Price Group',        sector:'Financials',     pe:9.43, price:null, pct:null},
+  {ticker:'GL',   company:'Globe Life Inc',             sector:'Insurance',      pe:9.79, price:null, pct:null},
+  {ticker:'HIG',  company:'Hartford Financial Services',sector:'Insurance',      pe:9.86, price:null, pct:null},
+  {ticker:'CINF', company:'Cincinnati Financial',       sector:'Insurance',      pe:10.40,price:null, pct:null},
+  {ticker:'PGR',  company:'Progressive Corp',           sector:'Insurance',      pe:10.54,price:null, pct:null},
+  {ticker:'PHM',  company:'PulteGroup Inc',             sector:'Real Estate',    pe:10.60,price:null, pct:null}
 ];
 
 peD = PE_STOCKS.map(function(s){ return Object.assign({}, s); });
@@ -295,7 +295,7 @@ async function fhQuote(symbol) {
 
 function saveKey() {
   var v = document.getElementById('ki').value.trim();
-  if (!v) { alert('Bitte API Key eingeben.'); return; }
+  if (!v) { alert('Please enter an API Key.'); return; }
   KEY = v;
   try { localStorage.setItem('fh_key', KEY); } catch(e) {}
   document.getElementById('ban').classList.add('hidden');
@@ -397,15 +397,88 @@ async function loadFX() {
   return results;
 }
 
-async function loadBriefing(summary) {
-  var today = new Date().toLocaleDateString('de-DE', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
-  // Note: Claude API cannot be called directly from browser due to CORS
-  // Show a static briefing template instead
+async function loadBriefing(summary, indRes, fxRes) {
+  var today = new Date().toLocaleDateString('en-US', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
   var el = document.getElementById('bc2');
-  el.innerHTML = '<p style="color:var(--txt3);font-size:12px;font-style:italic">Tipp: Die KI-Analyse steht im täglichen Morning Briefing E-Mail (Power Automate Flow) zur Verfügung.</p>' +
-    '<p>Aktuelle Marktdaten vom ' + today + ':</p>' +
-    '<p>' + summary.replace(/\n/g, ' · ') + '</p>';
-  document.getElementById('bts').textContent = new Date().toLocaleTimeString('de-DE', {hour:'2-digit', minute:'2-digit'});
+  var tsEl = document.getElementById('bts');
+
+  var lines = summary.split('\n').filter(function(l){ return l.trim(); });
+
+  var spIdx = indRes[0], nqIdx = indRes[1], dowIdx = indRes[2], daxIdx = indRes[3];
+  var spPct  = spIdx  ? spIdx.pct  : null;
+  var nqPct  = nqIdx  ? nqIdx.pct  : null;
+  var dowPct = dowIdx ? dowIdx.pct : null;
+  var daxPct = daxIdx ? daxIdx.pct : null;
+
+  var eurusd = fxRes[0] ? fxRes[0].price : null;
+  var eurpct  = fxRes[0] ? fxRes[0].pct   : null;
+
+  function trend(pct) {
+    if (pct == null) return 'unchanged';
+    if (pct >  1.5) return 'strongly higher';
+    if (pct >  0.3) return 'higher';
+    if (pct > -0.3) return 'largely flat';
+    if (pct > -1.5) return 'lower';
+    return 'sharply lower';
+  }
+  function sentiment(pct) {
+    if (pct == null) return 'mixed';
+    if (pct > 0.5)  return 'positive';
+    if (pct > -0.5) return 'neutral';
+    return 'negative';
+  }
+
+  var isWeekend = [0,6].indexOf(new Date().getDay()) >= 0;
+  var marketNote = isWeekend ? ' (Friday closing prices)' : '';
+
+  var p1 = 'Global equity markets are presenting a mixed picture as of ' + today + marketNote + '. ';
+  if (spPct != null && dowPct != null) {
+    p1 += 'The S&P 500 moved ' + trend(spPct) + ' (' + (spPct >= 0 ? '+' : '') + spPct.toFixed(2) + '%), while the Dow Jones was ' + trend(dowPct) + ' (' + (dowPct >= 0 ? '+' : '') + dowPct.toFixed(2) + '%). ';
+    p1 += 'The Nasdaq posted a change of ' + (nqPct != null ? (nqPct >= 0 ? '+' : '') + nqPct.toFixed(2) + '%' : '—') + '. ';
+  }
+  if (daxPct != null) {
+    p1 += 'The German market proxy (EWG) was ' + trend(daxPct) + ' at ' + (daxPct >= 0 ? '+' : '') + daxPct.toFixed(2) + '%. ';
+  }
+  p1 += 'Overall US market sentiment was ' + sentiment(spPct) + '.';
+
+  var p2 = '';
+  if (eurusd != null) {
+    p2 += 'In FX, EUR/USD is trading at ' + eurusd.toFixed(4);
+    if (eurpct != null && Math.abs(eurpct) > 0.01) {
+      p2 += ' (' + (eurpct >= 0 ? '+' : '') + eurpct.toFixed(2) + '% vs. prior day)';
+    }
+    p2 += '. ';
+    if (eurusd < 1.05) p2 += 'The euro is under significant pressure vs. the US dollar — directly relevant for Durst Group\'s USD-denominated costs and revenues. ';
+    else if (eurusd > 1.12) p2 += 'The euro is strong against the US dollar — favorable for EUR-based import costs, but a potential headwind for USD export revenues. ';
+    else p2 += 'EUR/USD is in a moderate range with no major dislocations. ';
+  }
+  var goldIdx = indRes[4];
+  if (goldIdx) {
+    p2 += 'Gold (GLD ETF) is at ' + goldIdx.price.toFixed(2) + ' USD (' + (goldIdx.pct >= 0 ? '+' : '') + goldIdx.pct.toFixed(2) + '%). ';
+    if (goldIdx.pct < -1) p2 += 'The decline in gold suggests reduced risk aversion in the market. ';
+    else if (goldIdx.pct > 1) p2 += 'Rising gold reflects elevated risk aversion or inflation concerns. ';
+  }
+
+  var p3 = 'On the macro front, monetary policy remains restrictive across major central banks. ';
+  p3 += 'The ECB deposit rate stands at 2.65%, while the Fed holds at 4.50% (upper bound). ';
+  p3 += 'Inflation in the Eurozone is ~2.2% (HICP Feb. 2025) and ~2.8% in the US (CPI Feb. 2025). ';
+  p3 += 'The rate environment continues to be a central driver of investment decisions and currency dynamics.';
+
+  var p4 = 'For Durst Group Controlling: ';
+  if (eurusd != null && eurusd < 1.08) {
+    p4 += 'With EUR/USD below 1.08, a review of USD hedging positions is recommended. ';
+  } else {
+    p4 += 'Monitor EUR/USD for any material shift impacting FX exposure. ';
+  }
+  if (spPct != null && spPct < -1) {
+    p4 += 'The broader market decline may signal rising investor risk aversion — relevant for financing conditions. ';
+  } else if (spPct != null && spPct > 1) {
+    p4 += 'Positive market momentum signals risk appetite — favorable for capital market activities. ';
+  }
+  p4 += 'Full AI analysis with live news is available in the daily Morning Briefing email (Power Automate flow).';
+
+  el.innerHTML = '<p>' + p1 + '</p><p>' + p2 + '</p><p>' + p3 + '</p><p>' + p4 + '</p>';
+  tsEl.textContent = new Date().toLocaleTimeString('de-DE', {hour:'2-digit', minute:'2-digit'});
 }
 
 async function loadPEPrices() {
@@ -426,7 +499,7 @@ async function loadPEPrices() {
   var sects = [];
   peD.forEach(function(s){ if (sects.indexOf(s.sector) < 0) sects.push(s.sector); });
   sects.sort();
-  document.getElementById('sf').innerHTML = '<option value="">Alle Sektoren</option>' + sects.map(function(s){ return '<option value="' + s + '">' + s + '</option>'; }).join('');
+  document.getElementById('sf').innerHTML = '<option value="">All Sectors</option>' + sects.map(function(s){ return '<option value="' + s + '">' + s + '</option>'; }).join('');
   renderPETable();
   renderPEChart();
 }
@@ -448,9 +521,9 @@ function peCol(pe) { return pe <= 7 ? 'pg2' : pe <= 9 ? 'pm' : 'ph'; }
 function renderPETable() {
   var sorted = getSorted(getFiltered());
   var maxPE = Math.max.apply(null, sorted.map(function(s){ return s.pe; }));
-  document.getElementById('pec').textContent = sorted.length + ' Aktien · KGV < 11 · S&P 500 Ø ~26';
+  document.getElementById('pec').textContent = sorted.length + ' stocks · P/E < 11 · S&P 500 avg. ~26';
   if (!sorted.length) {
-    document.getElementById('pb').innerHTML = '<tr><td colspan="7" style="padding:16px;text-align:center;color:var(--txt3);font-size:12px">Kein Ergebnis</td></tr>';
+    document.getElementById('pb').innerHTML = '<tr><td colspan="7" style="padding:16px;text-align:center;color:var(--txt3);font-size:12px">No results</td></tr>';
     return;
   }
   document.getElementById('pb').innerHTML = sorted.map(function(s, i) {
@@ -493,8 +566,8 @@ function renderPEChart() {
 async function loadAll() {
   if (!KEY) { document.getElementById('ban').classList.remove('hidden'); return; }
   document.getElementById('rb').classList.add('loading');
-  document.getElementById('st').textContent = '● Lädt…';
-  document.getElementById('dt').textContent = new Date().toLocaleDateString('de-DE', {weekday:'long', day:'numeric', month:'long', year:'numeric'}).toUpperCase();
+  document.getElementById('st').textContent = '● Loading…';
+  document.getElementById('dt').textContent = new Date().toLocaleDateString('en-US', {weekday:'long', day:'numeric', month:'long', year:'numeric'}).toUpperCase();
 
   // Load indices and FX sequentially (rate limit friendly)
   var indRes = await loadIndices();
@@ -512,19 +585,19 @@ async function loadAll() {
   INDICES.forEach(function(idx, i){ if (indRes[i]) lines.push(idx.sym + ': ' + de(indRes[i].price, idx.dec) + ' (' + sgn(indRes[i].pct) + de(indRes[i].pct, 2) + '%)'); });
   FX.forEach(function(fx, i){ if (fxRes[i]) lines.push(fx.sym + ': ' + de(fxRes[i].price, fx.dec) + ' (' + sgn(fxRes[i].pct) + de(fxRes[i].pct, 2) + '%)'); });
 
-  loadBriefing(lines.join('\n'));
+  loadBriefing(lines.join('\n'), indRes, fxRes);
 
   // PE prices load in background
   loadPEPrices();
 
   var ts = new Date().toLocaleTimeString('de-DE');
-  document.getElementById('ft').textContent = 'Zuletzt aktualisiert: ' + ts + '  ·  Kurse: Finnhub.io  ·  Analyse: Morning Briefing E-Mail';
+  document.getElementById('ft').textContent = 'Last updated: ' + ts + '  ·  Prices: Finnhub.io & Frankfurter (ECB)  ·  Analysis: Auto-generated';
   document.getElementById('st').textContent = '● ' + ts;
   document.getElementById('rb').classList.remove('loading');
 }
 
 // Init
-document.getElementById('dt').textContent = new Date().toLocaleDateString('de-DE', {weekday:'long', day:'numeric', month:'long', year:'numeric'}).toUpperCase();
+document.getElementById('dt').textContent = new Date().toLocaleDateString('en-US', {weekday:'long', day:'numeric', month:'long', year:'numeric'}).toUpperCase();
 renderPETable();
 renderPEChart();
 try { KEY = localStorage.getItem('fh_key') || ''; } catch(e) { KEY = ''; }
