@@ -778,7 +778,10 @@ function calcHedge() {
     '<div class="fxh-metric"><div class="fxh-metric-label">Gross Payables</div><div class="fxh-metric-value neg">USD ' + fmtUSD(pay) + '</div>' + (payEUR ? '<div class="fxh-metric-sub">≈ EUR ' + fmtUSD(payEUR) + ' at ' + (eurusd ? eurusd.toFixed(4) : '—') + '</div>' : '') + '</div>' +
     '<div class="fxh-metric"><div class="fxh-metric-label">Net Exposure</div><div class="fxh-metric-value ' + (net >= 0 ? 'pos' : 'neg') + '">USD ' + (net >= 0 ? '+' : '') + fmtUSD(net) + '</div>' + (netEUR ? '<div class="fxh-metric-sub">≈ EUR ' + (netEUR >= 0 ? '+' : '') + fmtUSD(netEUR) + ' · ' + (net > 0 ? 'Net receivable' : net < 0 ? 'Net payable' : 'Neutral') + '</div>' : '') + '</div>' +
     recBox + plBox;
-} = new Date().toLocaleDateString('en-US', {weekday:'long', day:'numeric', month:'long', year:'numeric'}).toUpperCase();
+}
+
+// Init
+document.getElementById('dt').textContent = new Date().toLocaleDateString('en-US', {weekday:'long', day:'numeric', month:'long', year:'numeric'}).toUpperCase();
 renderPETable();
 renderPEChart();
 try { KEY = localStorage.getItem('fh_key') || ''; } catch(e) { KEY = ''; }
