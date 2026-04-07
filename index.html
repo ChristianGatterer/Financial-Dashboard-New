@@ -66,6 +66,16 @@ h1{font-size:20px;font-weight:600;letter-spacing:-.02em}
 .bok{background:#e8f5ee;border:1px solid #a0d4b0}.bok .hbox-t{color:#0f8a5f}
 .bwn{background:#fff3e0;border:1px solid #f0c080}.bwn .hbox-t{color:#b87333}
 .ber{background:#fdeaea;border:1px solid #f0a0a0}.ber .hbox-t{color:#b83232}
+.fhban{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fffbf5;border:1px solid #f0d090;border-radius:8px;padding:11px 14px;margin-bottom:10px}
+.fhban.hidden{display:none}
+.fhban-label{font-size:12px;font-weight:500;color:#b87333;white-space:nowrap}
+.fhban-in{flex:1;min-width:200px;font-family:monospace;font-size:12px;padding:5px 10px;border:1px solid #d4d4ce;border-radius:5px;background:#fff;color:#1a1a18;outline:none}
+.fhban-in:focus{border-color:#b87333}
+.fhban-btn{font-size:12px;font-weight:500;padding:5px 14px;border:none;border-radius:5px;background:#b87333;color:#fff;cursor:pointer;white-space:nowrap}
+.fhban-btn:hover{background:#d4893a}
+.fhban-hint{font-size:11px;color:#9b9b94;flex:1}.fhban-hint a{color:#b87333;text-decoration:none}
+.fhban-skip{font-size:11px;color:#9b9b94;background:none;border:none;cursor:pointer;text-decoration:underline;white-space:nowrap}
+.pelive{font-size:10px;font-family:monospace;color:#0f8a5f;margin-left:auto}
 .pewrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px;align-items:start}
 .petable-card{background:#fff;border:1px solid #e8e8e4;border-radius:10px;overflow:hidden}
 .petoolbar{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #e8e8e4;flex-wrap:wrap}
@@ -161,6 +171,15 @@ h1{font-size:20px;font-weight:600;letter-spacing:-.02em}
 </div>
 
 <div class="sec">Low P/E Stocks — S&amp;P 500 (Top 25)</div>
+
+<div class="fhban" id="fhban">
+  <span class="fhban-label">🔑 Finnhub Key (optional)</span>
+  <input type="text" class="fhban-in" id="fhkey" placeholder="Paste Finnhub API key for live P/E prices…">
+  <button class="fhban-btn" id="fhsave">Load Live Prices</button>
+  <span class="fhban-hint">Free at <a href="https://finnhub.io/register" target="_blank">finnhub.io/register</a> · 60 req/min · Key saved in browser</span>
+  <button class="fhban-skip" id="fhskip">Use static prices ›</button>
+</div>
+
 <div class="pewrap">
   <div class="petable-card">
     <div class="petoolbar">
@@ -464,6 +483,77 @@ function renderPEChart() {
   });
 }
 
+// ─── FINNHUB LIVE PE PRICES ───────────────────────────────────────────────────
+var FH_KEY = '';
+var FHBASE = 'https://finnhub.io/api/v1';
+
+async function fhQuote(sym) {
+  try {
+    var r = await fetch(FHBASE + '/quote?symbol=' + sym + '&token=' + FH_KEY);
+    if (!r.ok) return null;
+    var d = await r.json();
+    if (!d || d.c == null || d.c === 0) return null;
+    return {price: d.c, pct: d.dp || 0};
+  } catch(e) { return null; }
+}
+
+async function loadLivePEPrices() {
+  if (!FH_KEY) return;
+  document.getElementById('pecnt').textContent = 'Loading live prices…';
+  var results = [];
+  for (var i = 0; i < PE_STOCKS.length; i++) {
+    var q = await fhQuote(PE_STOCKS[i].ticker);
+    results.push(q);
+    // Small delay every 5 requests to stay within 60 req/min
+    if (i % 5 === 4) await new Promise(function(r){ setTimeout(r, 300); });
+  }
+  peD = PE_STOCKS.map(function(s, i) {
+    return Object.assign({}, s, {
+      price: results[i] ? results[i].price : s.price,
+      pct:   results[i] ? results[i].pct   : s.pct
+    });
+  });
+  renderPETable();
+  renderPEChart();
+  // Show live badge in toolbar
+  var lbl = document.getElementById('pecnt');
+  lbl.textContent = peD.length + ' stocks · P/E < 11 · S&P 500 avg. ~26';
+  var badge = document.createElement('span');
+  badge.className = 'pelive';
+  badge.textContent = '● Live prices via Finnhub';
+  lbl.parentNode.appendChild(badge);
+}
+
+function initFinnhubBanner() {
+  // Check saved key
+  try { FH_KEY = localStorage.getItem('fh_pe_key') || ''; } catch(e) {}
+  if (FH_KEY) {
+    document.getElementById('fhkey').value = FH_KEY;
+    document.getElementById('fhban').classList.add('hidden');
+    loadLivePEPrices();
+    return;
+  }
+  document.getElementById('fhban').classList.remove('hidden');
+
+  document.getElementById('fhsave').onclick = function() {
+    var v = document.getElementById('fhkey').value.trim();
+    if (!v) { alert('Please enter a Finnhub API key.'); return; }
+    FH_KEY = v;
+    try { localStorage.setItem('fh_pe_key', FH_KEY); } catch(e) {}
+    document.getElementById('fhban').classList.add('hidden');
+    loadLivePEPrices();
+  };
+
+  document.getElementById('fhskip').onclick = function() {
+    document.getElementById('fhban').classList.add('hidden');
+  };
+
+  // Allow Enter key in input
+  document.getElementById('fhkey').onkeydown = function(e) {
+    if (e.key === 'Enter') document.getElementById('fhsave').click();
+  };
+}
+
 // Wire up PE sectors
 function initPE() {
   var sects = [];
@@ -509,6 +599,7 @@ document.addEventListener('DOMContentLoaded',function(){
   document.getElementById('brate').oninput=calcHedge;
 
   initPE();
+  initFinnhubBanner();
   loadAll();
 });
 </script>
