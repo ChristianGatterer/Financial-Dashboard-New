@@ -66,7 +66,34 @@ h1{font-size:20px;font-weight:600;letter-spacing:-.02em}
 .bok{background:#e8f5ee;border:1px solid #a0d4b0}.bok .hbox-t{color:#0f8a5f}
 .bwn{background:#fff3e0;border:1px solid #f0c080}.bwn .hbox-t{color:#b87333}
 .ber{background:#fdeaea;border:1px solid #f0a0a0}.ber .hbox-t{color:#b83232}
+.pewrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px;align-items:start}
+.petable-card{background:#fff;border:1px solid #e8e8e4;border-radius:10px;overflow:hidden}
+.petoolbar{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #e8e8e4;flex-wrap:wrap}
+.pi{font-size:11px;font-family:monospace;color:#6b6b65}
+.pesel{font-size:11px;padding:3px 7px;border:1px solid #d4d4ce;border-radius:5px;background:#f9f9f8;color:#6b6b65;cursor:pointer}
+.pet{width:100%;border-collapse:collapse}
+.pet thead tr{background:#f9f9f8;border-bottom:1px solid #e8e8e4}
+.pet th{font-size:9px;font-family:monospace;font-weight:500;letter-spacing:.07em;text-transform:uppercase;color:#9b9b94;padding:8px 13px;text-align:left;user-select:none;white-space:nowrap}
+.peth{cursor:pointer}.peth:hover{color:#6b6b65}
+.pet th.n,.pet td.n{text-align:right}
+.pet tbody tr{border-bottom:1px solid #e8e8e4;transition:background .1s}
+.pet tbody tr:last-child{border-bottom:none}
+.pet tbody tr:hover{background:#f9f9f8}
+.pet td{padding:7px 13px;font-size:12px;white-space:nowrap}
+.perank{font-family:monospace;font-size:10px;color:#9b9b94;width:24px}
+.peticker{font-family:monospace;font-size:11px;font-weight:600;color:#b87333}
+.peco{color:#1a1a18;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+.pesec{font-size:10px;color:#9b9b94}
+.peval{font-family:monospace;font-weight:500;font-size:12px}
+.pebar{display:inline-block;background:#e8e8e4;border-radius:2px;height:4px;width:48px;vertical-align:middle;margin-left:5px;position:relative;overflow:hidden}
+.pebarfill{position:absolute;left:0;top:0;bottom:0;background:#b87333;border-radius:2px}
+.peg{color:#0f8a5f}.pem{color:#b87333}.peh{color:#9b9b94}
+.pechartcard{background:#fff;border:1px solid #e8e8e4;border-radius:10px;padding:13px 15px}
+.pechartlbl{font-size:9px;font-family:monospace;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:#9b9b94;margin-bottom:10px}
+.pechnote{font-size:9px;font-family:monospace;color:#9b9b94;margin-top:8px;padding-top:7px;border-top:1px solid #e8e8e4;text-align:center}
 .ft{font-family:monospace;font-size:10px;color:#9b9b94;text-align:center;margin-top:24px;padding-top:16px;border-top:1px solid #e8e8e4}
+@media(max-width:900px){.pewrap{grid-template-columns:1fr}}
+
 @media(max-width:900px){.grid{grid-template-columns:repeat(3,1fr)}.lower,.fxwrap{grid-template-columns:1fr}}
 @media(max-width:560px){.grid{grid-template-columns:repeat(2,1fr)}}
 </style>
@@ -131,6 +158,36 @@ h1{font-size:20px;font-weight:600;letter-spacing:-.02em}
 <div class="ai">
   <div class="ail"><div class="aidot"></div>Claude — Daily Analysis<span id="bts" style="margin-left:auto;font-size:10px;font-family:monospace;color:#9b9b94"></span></div>
   <div class="aitxt" id="bct"><p style="color:#9b9b94">Loading…</p></div>
+</div>
+
+<div class="sec">Low P/E Stocks — S&amp;P 500 (Top 25)</div>
+<div class="pewrap">
+  <div class="petable-card">
+    <div class="petoolbar">
+      <span class="pi" id="pecnt">25 stocks · P/E &lt; 11 · S&amp;P 500 avg. ~26</span>
+      <select class="pesel" id="pesf"><option value="">All Sectors</option></select>
+      <span class="pi" style="color:#9b9b94">Click column to sort</span>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="pet">
+        <thead><tr>
+          <th>#</th>
+          <th class="peth" data-k="ticker">Ticker</th>
+          <th class="peth" data-k="company">Company</th>
+          <th class="peth" data-k="sector">Sector</th>
+          <th class="peth n" data-k="pe">P/E</th>
+          <th class="peth n" data-k="price">Price</th>
+          <th class="peth n" data-k="pct">Day %</th>
+        </tr></thead>
+        <tbody id="petb"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="pechartcard">
+    <div class="pechartlbl">P/E Visualization (Top 15)</div>
+    <div id="pecw" style="position:relative"><canvas id="pec2"></canvas></div>
+    <div class="pechnote">Dashed = S&amp;P 500 avg. ~26 · GuruFocus Apr 2026</div>
+  </div>
 </div>
 
 <div class="sec">FX Hedging — USD Exposure</div>
@@ -333,6 +390,100 @@ function addRow(containerId){
   c.appendChild(d);
 }
 
+// ─── PE DATA & LOGIC ─────────────────────────────────────────────────────────
+var PE_STOCKS = [
+  {ticker:'ALL',  company:'Allstate Corp',              sector:'Insurance',       pe:5.36, price:242.10, pct:IDX[0].pct},
+  {ticker:'CMCSA',company:'Comcast Corp',               sector:'Media/Telecom',   pe:5.37, price:35.82,  pct:-5.1},
+  {ticker:'GM',   company:'General Motors',             sector:'Automotive',      pe:5.64, price:43.21,  pct:-7.8},
+  {ticker:'CHTR', company:'Charter Communications',     sector:'Media/Telecom',   pe:5.84, price:314.50, pct:-4.2},
+  {ticker:'EIX',  company:'Edison International',       sector:'Utilities',       pe:6.22, price:58.90,  pct:-2.1},
+  {ticker:'HPQ',  company:'HP Inc',                     sector:'Technology',      pe:7.00, price:26.44,  pct:-6.3},
+  {ticker:'SYF',  company:'Synchrony Financial',        sector:'Financials',      pe:7.06, price:38.12,  pct:-8.4},
+  {ticker:'VZ',   company:'Verizon Communications',     sector:'Media/Telecom',   pe:7.38, price:41.55,  pct:-3.2},
+  {ticker:'SOLV', company:'Solventum Corp',              sector:'Healthcare',      pe:7.56, price:62.30,  pct:-5.0},
+  {ticker:'ACGL', company:'Arch Capital Group',         sector:'Insurance',       pe:7.95, price:88.44,  pct:-5.8},
+  {ticker:'GIS',  company:'General Mills',              sector:'Consumer Stapl.', pe:8.06, price:56.77,  pct:-1.4},
+  {ticker:'UHS',  company:'Universal Health Services',  sector:'Healthcare',      pe:8.10, price:143.20, pct:-4.6},
+  {ticker:'PYPL', company:'PayPal Holdings',            sector:'Financials',      pe:8.17, price:58.33,  pct:-9.1},
+  {ticker:'EG',   company:'Everest Group',              sector:'Insurance',       pe:8.36, price:348.70, pct:-4.3},
+  {ticker:'DAL',  company:'Delta Air Lines',            sector:'Airlines',        pe:8.49, price:36.85,  pct:-14.2},
+  {ticker:'FISV', company:'Fiserv Inc',                 sector:'Financials',      pe:8.99, price:172.40, pct:-6.7},
+  {ticker:'T',    company:'AT&T Inc',                   sector:'Media/Telecom',   pe:9.12, price:22.14,  pct:-2.8},
+  {ticker:'UAL',  company:'United Airlines Holdings',   sector:'Airlines',        pe:9.23, price:58.20,  pct:-15.6},
+  {ticker:'PRU',  company:'Prudential Financial',       sector:'Insurance',       pe:9.26, price:96.50,  pct:-5.4},
+  {ticker:'TROW', company:'T. Rowe Price Group',        sector:'Financials',      pe:9.43, price:88.30,  pct:-7.2},
+  {ticker:'GL',   company:'Globe Life Inc',             sector:'Insurance',       pe:9.79, price:92.10,  pct:-4.1},
+  {ticker:'HIG',  company:'Hartford Financial Services',sector:'Insurance',       pe:9.86, price:108.60, pct:-5.9},
+  {ticker:'CINF', company:'Cincinnati Financial',       sector:'Insurance',       pe:10.40,price:134.20, pct:-3.8},
+  {ticker:'PGR',  company:'Progressive Corp',           sector:'Insurance',       pe:10.54,price:244.30, pct:-4.5},
+  {ticker:'PHM',  company:'PulteGroup Inc',             sector:'Real Estate',     pe:10.60,price:85.40,  pct:-9.3}
+];
+var peD = PE_STOCKS.slice();
+var peSK = 'pe', peSDir = 'asc', peFil = '', peCI = null;
+
+function getSorted(data) {
+  return data.slice().sort(function(a,b){
+    var va=a[peSK], vb=b[peSK];
+    if(va==null) va = peSDir==='asc'?Infinity:-Infinity;
+    if(vb==null) vb = peSDir==='asc'?Infinity:-Infinity;
+    if(typeof va==='string') return peSDir==='asc'?va.localeCompare(vb):vb.localeCompare(va);
+    return peSDir==='asc'?va-vb:vb-va;
+  });
+}
+function getFiltered() { return peFil ? peD.filter(function(s){return s.sector===peFil;}) : peD; }
+function peCol(pe) { return pe<=7?'peg':pe<=9?'pem':'peh'; }
+
+function renderPETable() {
+  var sorted = getSorted(getFiltered());
+  var maxPE = Math.max.apply(null, sorted.map(function(s){return s.pe;}));
+  document.getElementById('pecnt').textContent = sorted.length + ' stocks · P/E < 11 · S&P 500 avg. ~26';
+  if (!sorted.length) { document.getElementById('petb').innerHTML='<tr><td colspan="7" style="padding:14px;text-align:center;color:#9b9b94">No results</td></tr>'; return; }
+  document.getElementById('petb').innerHTML = sorted.map(function(s,i) {
+    var bW = Math.round((s.pe/maxPE)*100);
+    var pCol = s.pct==null?'neu':s.pct>0?'pos':s.pct<0?'neg':'neu';
+    var pStr = s.pct==null?'—':(s.pct>=0?'+':'')+s.pct.toFixed(2)+'%';
+    var prStr = s.price==null?'—':s.price.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+    return '<tr><td class="perank">'+(i+1)+'</td><td class="peticker">'+s.ticker+'</td><td class="peco" title="'+s.company+'">'+s.company+'</td><td class="pesec">'+s.sector+'</td>'+'<td class="n peval '+peCol(s.pe)+'">'+s.pe.toFixed(2)+'<span class="pebar"><span class="pebarfill" style="width:'+bW+'%"></span></span></td>'+'<td class="n" style="font-family:monospace">'+prStr+'</td><td class="n '+pCol+'" style="font-family:monospace">'+pStr+'</td></tr>';
+  }).join('');
+}
+
+function renderPEChart() {
+  var sorted = getFiltered().slice().sort(function(a,b){return a.pe-b.pe;}).slice(0,15);
+  document.getElementById('pecw').style.height = (sorted.length*28+40)+'px';
+  if (peCI) peCI.destroy();
+  peCI = new Chart(document.getElementById('pec2'), {
+    type:'bar',
+    data:{labels:sorted.map(function(s){return s.ticker;}),datasets:[
+      {data:sorted.map(function(s){return s.pe;}),backgroundColor:sorted.map(function(s){return s.pe<=7?'#0f8a5f':s.pe<=9?'#b87333':'#9b9b94';}),borderRadius:3,borderSkipped:false},
+      {data:Array(sorted.length).fill(26),type:'line',borderColor:'rgba(0,0,0,.18)',borderWidth:1.5,borderDash:[4,3],pointRadius:0,fill:false}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return c.datasetIndex===0?' P/E: '+c.raw.toFixed(2):'S&P avg: ~'+c.raw;}}}},
+      scales:{x:{min:0,max:28,grid:{color:'rgba(0,0,0,.06)'},ticks:{color:'#888',font:{size:10,family:'monospace'}},border:{display:false}},
+              y:{grid:{display:false},ticks:{color:'#888',font:{size:11,family:'monospace'}},border:{display:false}}}}
+  });
+}
+
+// Wire up PE sectors
+function initPE() {
+  var sects = [];
+  peD.forEach(function(s){ if(sects.indexOf(s.sector)<0) sects.push(s.sector); });
+  sects.sort();
+  document.getElementById('pesf').innerHTML = '<option value="">All Sectors</option>' +
+    sects.map(function(s){ return '<option value="'+s+'">'+s+'</option>'; }).join('');
+  document.getElementById('pesf').onchange = function(){ peFil=this.value; renderPETable(); renderPEChart(); };
+  document.querySelectorAll('.peth').forEach(function(th){
+    th.onclick = function(){
+      var k = this.dataset.k;
+      peSDir = (peSK===k&&peSDir==='asc')?'desc':'asc';
+      peSK = k;
+      renderPETable();
+    };
+  });
+  renderPETable();
+  renderPEChart();
+}
+
 // Wire up everything after DOM ready
 document.addEventListener('DOMContentLoaded',function(){
   document.getElementById('rb').onclick=loadAll;
@@ -357,6 +508,7 @@ document.addEventListener('DOMContentLoaded',function(){
   document.querySelectorAll('.famt').forEach(function(i){i.oninput=calcHedge;});
   document.getElementById('brate').oninput=calcHedge;
 
+  initPE();
   loadAll();
 });
 </script>
